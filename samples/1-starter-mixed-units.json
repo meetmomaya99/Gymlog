@@ -1,0 +1,1215 @@
+{
+ "app": "gymlog",
+ "v": 2,
+ "store": {
+  "settings": {
+   "key": "settings",
+   "kind": "settings",
+   "start": "2026-11-23",
+   "end": "2027-02-14",
+   "program": "mix",
+   "sw": 4,
+   "ws": 1,
+   "rest": 0,
+   "wu": "lb",
+   "du": "km",
+   "bu": "met",
+   "savedAt": 1795350660000
+  },
+  "tests": {
+   "key": "tests",
+   "kind": "tests",
+   "v": {
+    "weight": [
+     88.4,
+     87.5,
+     null
+    ],
+    "waist": [
+     97,
+     95.8,
+     null
+    ],
+    "push": [
+     9,
+     13,
+     null
+    ],
+    "squat": [
+     36,
+     40,
+     null
+    ],
+    "plank": [
+     45,
+     53,
+     null
+    ],
+    "walk": [
+     1.3,
+     1.48,
+     null
+    ],
+    "rhr": [
+     75,
+     74,
+     null
+    ]
+   },
+   "bu": "met",
+   "du": "km",
+   "savedAt": 1797164880000
+  },
+  "2026-11-23": {
+   "key": "2026-11-23",
+   "kind": "lift",
+   "u": "lb",
+   "du": "km",
+   "w": "A",
+   "list": [
+    [
+     "legpress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "inclinepress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "latpull",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "legcurl",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "shpress",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "plank",
+     2,
+     "40–50 s",
+     40,
+     "Can’t hold 40 s? Do 3 × 20 s."
+    ]
+   ],
+   "ex": {
+    "legpress": [
+     [
+      80,
+      11
+     ],
+     [
+      80,
+      9
+     ],
+     [
+      80,
+      8
+     ]
+    ],
+    "inclinepress": [
+     [
+      50,
+      10
+     ],
+     [
+      50,
+      9
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "latpull": [
+     [
+      75,
+      14
+     ],
+     [
+      75,
+      12
+     ],
+     [
+      75,
+      11
+     ]
+    ],
+    "legcurl": [
+     [
+      75,
+      13
+     ],
+     [
+      75,
+      12
+     ]
+    ],
+    "shpress": [
+     [
+      3,
+      10
+     ],
+     [
+      3,
+      9
+     ]
+    ],
+    "latraise": [
+     [
+      10,
+      15
+     ],
+     [
+      10,
+      13
+     ]
+    ],
+    "plank": [
+     [
+      null,
+      42
+     ],
+     [
+      null,
+      38
+     ]
+    ]
+   },
+   "warm": 7,
+   "warmInc": 4,
+   "warmDist": 0.65,
+   "savedAt": 1795433880000
+  },
+  "2026-11-24": {
+   "key": "2026-11-24",
+   "kind": "cardio",
+   "du": "km",
+   "min": 40,
+   "inc": 4,
+   "dist": 3.55,
+   "savedAt": 1795526700000,
+   "code": "W"
+  },
+  "2026-11-25": {
+   "key": "2026-11-25",
+   "kind": "lift",
+   "u": "lb",
+   "du": "km",
+   "w": "B",
+   "list": [
+    [
+     "assistpu",
+     3,
+     "8–12",
+     12,
+     "The weight helps you: less weight is harder."
+    ],
+    [
+     "goblet",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "cablerow",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "dbbench",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "rdl",
+     3,
+     "10",
+     10,
+     "Keep your back flat."
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "pushdown",
+     2,
+     "12–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "curl",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "deadbug",
+     2,
+     "10 per side",
+     10
+    ]
+   ],
+   "ex": {
+    "assistpu": [
+     [
+      50,
+      10
+     ],
+     [
+      50,
+      9
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "goblet": [
+     [
+      25,
+      11
+     ],
+     [
+      25,
+      9
+     ],
+     [
+      25,
+      8
+     ]
+    ],
+    "cablerow": [
+     [
+      75,
+      14
+     ],
+     [
+      75,
+      12
+     ],
+     [
+      75,
+      12
+     ]
+    ],
+    "dbbench": [
+     [
+      20,
+      11
+     ],
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      8
+     ]
+    ],
+    "rdl": [
+     [
+      15,
+      9
+     ],
+     [
+      15,
+      7
+     ],
+     [
+      15,
+      6
+     ]
+    ],
+    "latraise": [
+     [
+      10,
+      15
+     ],
+     [
+      10,
+      14
+     ]
+    ],
+    "pushdown": [
+     [
+      30,
+      14
+     ],
+     [
+      30,
+      12
+     ]
+    ],
+    "curl": [
+     [
+      15,
+      12
+     ],
+     [
+      15,
+      10
+     ]
+    ],
+    "deadbug": [
+     [
+      null,
+      7
+     ],
+     [
+      null,
+      5
+     ]
+    ]
+   },
+   "warm": 6,
+   "warmInc": 4,
+   "warmDist": 0.56,
+   "savedAt": 1795612800000
+  },
+  "2026-11-27": {
+   "key": "2026-11-27",
+   "kind": "lift",
+   "u": "lb",
+   "du": "km",
+   "w": "A",
+   "list": [
+    [
+     "legpress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "inclinepress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "latpull",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "legcurl",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "shpress",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "plank",
+     2,
+     "40–50 s",
+     40,
+     "Can’t hold 40 s? Do 3 × 20 s."
+    ]
+   ],
+   "ex": {
+    "legpress": [
+     [
+      80,
+      12
+     ],
+     [
+      80,
+      10
+     ],
+     [
+      80,
+      8
+     ]
+    ],
+    "inclinepress": [
+     [
+      50,
+      12
+     ],
+     [
+      50,
+      10
+     ],
+     [
+      50,
+      9
+     ]
+    ],
+    "latpull": [
+     [
+      75,
+      15
+     ],
+     [
+      75,
+      13
+     ],
+     [
+      75,
+      12
+     ]
+    ],
+    "legcurl": [
+     [
+      75,
+      14
+     ],
+     [
+      75,
+      12
+     ]
+    ],
+    "shpress": [
+     [
+      3,
+      11
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    "latraise": [
+     [
+      10,
+      15
+     ],
+     [
+      10,
+      15
+     ]
+    ],
+    "plank": [
+     [
+      null,
+      44
+     ],
+     [
+      null,
+      40
+     ]
+    ]
+   },
+   "warm": 7,
+   "warmInc": 3,
+   "warmDist": 0.65,
+   "savedAt": 1795784580000
+  },
+  "2026-11-28": {
+   "key": "2026-11-28",
+   "kind": "cardio",
+   "du": "km",
+   "code": "C",
+   "min": 40,
+   "inc": null,
+   "dist": null,
+   "savedAt": 1795873800000
+  },
+  "2026-11-29": {
+   "key": "2026-11-29",
+   "kind": "skip",
+   "savedAt": 1795960680000
+  },
+  "2026-11-30": {
+   "key": "2026-11-30",
+   "kind": "skip",
+   "savedAt": 1796041380000
+  },
+  "2026-12-01": {
+   "key": "2026-12-01",
+   "kind": "cardio",
+   "du": "km",
+   "min": 40,
+   "inc": 2,
+   "dist": 3.64,
+   "savedAt": 1796124420000,
+   "code": "W"
+  },
+  "2026-12-02": {
+   "key": "2026-12-02",
+   "kind": "lift",
+   "u": "lb",
+   "du": "km",
+   "w": "A",
+   "list": [
+    [
+     "legpress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "inclinepress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "latpull",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "legcurl",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "shpress",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "plank",
+     2,
+     "40–50 s",
+     40,
+     "Can’t hold 40 s? Do 3 × 20 s."
+    ]
+   ],
+   "ex": {
+    "legpress": [
+     [
+      80,
+      12
+     ],
+     [
+      80,
+      11
+     ],
+     [
+      80,
+      10
+     ]
+    ],
+    "inclinepress": [
+     [
+      50,
+      12
+     ],
+     [
+      50,
+      11
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "latpull": [
+     [
+      75,
+      15
+     ],
+     [
+      75,
+      14
+     ],
+     [
+      75,
+      14
+     ]
+    ],
+    "legcurl": [
+     [
+      75,
+      15
+     ],
+     [
+      75,
+      14
+     ]
+    ],
+    "shpress": [
+     [
+      3,
+      11
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    "latraise": [
+     [
+      15,
+      12
+     ],
+     [
+      15,
+      12
+     ]
+    ],
+    "plank": [
+     [
+      null,
+      45
+     ],
+     [
+      null,
+      40
+     ]
+    ]
+   },
+   "warm": 8,
+   "warmInc": 3,
+   "warmDist": 0.75,
+   "savedAt": 1796217120000
+  },
+  "2026-12-03": {
+   "key": "2026-12-03",
+   "kind": "cardio",
+   "du": "km",
+   "min": 40,
+   "inc": 2,
+   "dist": 3.64,
+   "savedAt": 1796305080000,
+   "code": "W"
+  },
+  "2026-12-04": {
+   "key": "2026-12-04",
+   "kind": "cardio",
+   "du": "km",
+   "min": 35,
+   "inc": null,
+   "dist": null,
+   "savedAt": 1796391240000,
+   "code": "C"
+  },
+  "2026-12-05": {
+   "key": "2026-12-05",
+   "kind": "cardio",
+   "du": "km",
+   "code": "C",
+   "min": 35,
+   "inc": null,
+   "dist": null,
+   "savedAt": 1796476380000
+  },
+  "2026-12-07": {
+   "key": "2026-12-07",
+   "kind": "lift",
+   "u": "lb",
+   "du": "km",
+   "w": "A",
+   "list": [
+    [
+     "legpress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "inclinepress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "latpull",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "legcurl",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "shpress",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "plank",
+     2,
+     "40–50 s",
+     40,
+     "Can’t hold 40 s? Do 3 × 20 s."
+    ]
+   ],
+   "ex": {
+    "legpress": [
+     [
+      80,
+      12
+     ],
+     [
+      80,
+      12
+     ],
+     [
+      80,
+      10
+     ]
+    ],
+    "inclinepress": [
+     [
+      50,
+      12
+     ],
+     [
+      50,
+      12
+     ],
+     [
+      50,
+      11
+     ]
+    ],
+    "latpull": [
+     [
+      75,
+      15
+     ],
+     [
+      75,
+      15
+     ],
+     [
+      75,
+      15
+     ]
+    ],
+    "legcurl": [
+     [
+      75,
+      15
+     ],
+     [
+      75,
+      15
+     ]
+    ],
+    "shpress": [
+     [
+      3,
+      12
+     ],
+     [
+      3,
+      12
+     ]
+    ],
+    "latraise": [
+     [
+      15,
+      13
+     ],
+     [
+      15,
+      12
+     ]
+    ],
+    "plank": [
+     [
+      null,
+      48
+     ],
+     [
+      null,
+      45
+     ]
+    ]
+   },
+   "warm": 6,
+   "warmInc": null,
+   "warmDist": null,
+   "savedAt": 1796646840000
+  },
+  "2026-12-08": {
+   "key": "2026-12-08",
+   "kind": "cardio",
+   "du": "km",
+   "min": 35,
+   "inc": 2,
+   "dist": 3.19,
+   "savedAt": 1796735760000,
+   "code": "W"
+  },
+  "2026-12-09": {
+   "key": "2026-12-09",
+   "kind": "skip",
+   "savedAt": 1796818080000
+  },
+  "2026-12-10": {
+   "key": "2026-12-10",
+   "kind": "cardio",
+   "du": "km",
+   "min": 40,
+   "inc": 6,
+   "dist": 3.46,
+   "savedAt": 1796905620000,
+   "code": "W"
+  },
+  "2026-12-11": {
+   "key": "2026-12-11",
+   "kind": "lift",
+   "u": "lb",
+   "du": "km",
+   "w": "A",
+   "list": [
+    [
+     "legpress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "inclinepress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "latpull",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "legcurl",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "shpress",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "plank",
+     2,
+     "40–50 s",
+     40,
+     "Can’t hold 40 s? Do 3 × 20 s."
+    ]
+   ],
+   "ex": {
+    "legpress": [
+     [
+      80,
+      12
+     ],
+     [
+      80,
+      12
+     ],
+     [
+      80,
+      12
+     ]
+    ],
+    "inclinepress": [
+     [
+      50,
+      12
+     ],
+     [
+      50,
+      12
+     ],
+     [
+      50,
+      12
+     ]
+    ],
+    "latpull": [
+     [
+      90,
+      13
+     ],
+     [
+      90,
+      11
+     ],
+     [
+      90,
+      10
+     ]
+    ],
+    "legcurl": [
+     [
+      90,
+      12
+     ],
+     [
+      90,
+      11
+     ]
+    ],
+    "shpress": [
+     [
+      4,
+      9
+     ],
+     [
+      4,
+      8
+     ]
+    ],
+    "latraise": [
+     [
+      15,
+      15
+     ],
+     [
+      15,
+      13
+     ]
+    ],
+    "plank": [
+     [
+      null,
+      49
+     ],
+     [
+      null,
+      46
+     ]
+    ]
+   },
+   "warm": 8,
+   "warmInc": 4,
+   "warmDist": 0.75,
+   "savedAt": 1796987220000
+  },
+  "2026-12-12": {
+   "key": "2026-12-12",
+   "kind": "cardio",
+   "du": "km",
+   "code": "C",
+   "min": 35,
+   "inc": null,
+   "dist": null,
+   "savedAt": 1797083640000
+  },
+  "2026-12-13": {
+   "key": "2026-12-13",
+   "kind": "cardio",
+   "du": "km",
+   "min": 20,
+   "inc": 1,
+   "dist": 1.84,
+   "savedAt": 1797162780000,
+   "code": "T"
+  },
+  "2026-12-14": {
+   "key": "2026-12-14",
+   "kind": "lift",
+   "u": "lb",
+   "du": "km",
+   "w": "U1",
+   "list": [
+    [
+     "dbbench",
+     3,
+     "8–10",
+     10
+    ],
+    [
+     "latpull",
+     3,
+     "8–12",
+     12
+    ],
+    [
+     "dbshpress",
+     3,
+     "8–10",
+     10
+    ],
+    [
+     "csrow",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "latraise",
+     3,
+     "12–15",
+     15
+    ],
+    [
+     "curl",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "pushdown",
+     2,
+     "12–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ]
+   ],
+   "ex": {
+    "dbbench": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      10
+     ]
+    ],
+    "latpull": [
+     [
+      90,
+      12
+     ],
+     [
+      90,
+      12
+     ],
+     [
+      90,
+      11
+     ]
+    ],
+    "dbshpress": [
+     [
+      15,
+      9
+     ],
+     [
+      15,
+      7
+     ],
+     [
+      15,
+      6
+     ]
+    ],
+    "csrow": [
+     [
+      20,
+      11
+     ],
+     [
+      20,
+      9
+     ],
+     [
+      20,
+      8
+     ]
+    ],
+    "latraise": [
+     [
+      15,
+      15
+     ],
+     [
+      15,
+      15
+     ],
+     [
+      15,
+      13
+     ]
+    ],
+    "curl": [
+     [
+      15,
+      12
+     ],
+     [
+      15,
+      11
+     ]
+    ],
+    "pushdown": [
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      14
+     ]
+    ]
+   },
+   "warm": 7,
+   "warmInc": null,
+   "warmDist": null,
+   "savedAt": 1797250980000
+  }
+ }
+}

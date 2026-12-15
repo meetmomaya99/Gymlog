@@ -1,0 +1,514 @@
+{
+ "app": "gymlog",
+ "v": 2,
+ "store": {
+  "settings": {
+   "key": "settings",
+   "kind": "settings",
+   "start": "2026-12-01",
+   "end": "2027-02-28",
+   "program": "fb2",
+   "sw": 4,
+   "ws": 1,
+   "rest": 3,
+   "wu": "lb",
+   "du": "mi",
+   "bu": "imp",
+   "savedAt": 1796042640000
+  },
+  "tests": {
+   "key": "tests",
+   "kind": "tests",
+   "v": {
+    "weight": [
+     212.6,
+     null,
+     null
+    ],
+    "waist": [
+     42.5,
+     null,
+     null
+    ],
+    "push": [
+     5,
+     null,
+     null
+    ],
+    "squat": [
+     18,
+     null,
+     null
+    ],
+    "plank": [
+     28,
+     null,
+     null
+    ],
+    "walk": [
+     0.68,
+     null,
+     null
+    ],
+    "rhr": [
+     81,
+     null,
+     null
+    ]
+   },
+   "bu": "imp",
+   "du": "mi",
+   "savedAt": 1796126400000
+  },
+  "2026-12-01": {
+   "key": "2026-12-01",
+   "kind": "cardio",
+   "du": "mi",
+   "min": 35,
+   "inc": 3,
+   "dist": 1.8,
+   "savedAt": 1796129220000,
+   "code": "W"
+  },
+  "2026-12-04": {
+   "key": "2026-12-04",
+   "kind": "cardio",
+   "du": "mi",
+   "min": 35,
+   "inc": 3,
+   "dist": 1.8,
+   "savedAt": 1796392260000,
+   "code": "W"
+  },
+  "2026-12-06": {
+   "key": "2026-12-06",
+   "kind": "lift",
+   "u": "lb",
+   "du": "mi",
+   "w": "B",
+   "list": [
+    [
+     "assistpu",
+     3,
+     "8–12",
+     12,
+     "The weight helps you: less weight is harder."
+    ],
+    [
+     "goblet",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "cablerow",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "dbbench",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "rdl",
+     3,
+     "10",
+     10,
+     "Keep your back flat."
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "pushdown",
+     2,
+     "12–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "curl",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "deadbug",
+     2,
+     "10 per side",
+     10
+    ]
+   ],
+   "ex": {
+    "assistpu": [
+     [
+      55,
+      10
+     ],
+     [
+      55,
+      9
+     ],
+     [
+      55,
+      8
+     ]
+    ],
+    "goblet": [
+     [
+      25,
+      10
+     ],
+     [
+      25,
+      9
+     ],
+     [
+      25,
+      8
+     ]
+    ],
+    "cablerow": [
+     [
+      75,
+      14
+     ],
+     [
+      75,
+      13
+     ],
+     [
+      75,
+      12
+     ]
+    ],
+    "dbbench": [
+     [
+      20,
+      11
+     ],
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      9
+     ]
+    ],
+    "rdl": [
+     [
+      15,
+      8
+     ],
+     [
+      15,
+      6
+     ],
+     [
+      15,
+      6
+     ]
+    ],
+    "latraise": [
+     [
+      10,
+      15
+     ],
+     [
+      10,
+      13
+     ]
+    ],
+    "pushdown": [
+     [
+      30,
+      12
+     ],
+     [
+      30,
+      12
+     ]
+    ],
+    "curl": [
+     [
+      15,
+      10
+     ],
+     [
+      15,
+      9
+     ]
+    ],
+    "deadbug": [
+     [
+      null,
+      8
+     ],
+     [
+      null,
+      6
+     ]
+    ]
+   },
+   "warm": 7,
+   "warmInc": 5,
+   "warmDist": 0.37,
+   "savedAt": 1796562240000
+  },
+  "2026-12-07": {
+   "key": "2026-12-07",
+   "kind": "lift",
+   "u": "lb",
+   "du": "mi",
+   "w": "X",
+   "list": [
+    [
+     "pushup",
+     3,
+     "10–15",
+     15
+    ],
+    [
+     "lunge",
+     3,
+     "10–15",
+     15
+    ],
+    [
+     "dbrow",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "plank",
+     2,
+     "30–60 s",
+     30
+    ]
+   ],
+   "ex": {
+    "pushup": [
+     [
+      null,
+      11
+     ],
+     [
+      null,
+      9
+     ],
+     [
+      null,
+      8
+     ]
+    ],
+    "lunge": [
+     [
+      null,
+      13
+     ],
+     [
+      null,
+      11
+     ],
+     [
+      null,
+      10
+     ]
+    ],
+    "dbrow": [
+     [
+      25,
+      10
+     ],
+     [
+      25,
+      9
+     ],
+     [
+      25,
+      7
+     ]
+    ],
+    "plank": [
+     [
+      null,
+      28
+     ],
+     [
+      null,
+      24
+     ]
+    ]
+   },
+   "warm": 7,
+   "warmInc": 5,
+   "warmDist": 0.37,
+   "savedAt": 1796649300000
+  },
+  "2026-12-08": {
+   "key": "2026-12-08",
+   "kind": "cardio",
+   "du": "mi",
+   "min": 35,
+   "inc": 6,
+   "dist": 1.73,
+   "savedAt": 1796731020000,
+   "code": "W"
+  },
+  "2026-12-13": {
+   "key": "2026-12-13",
+   "kind": "skip",
+   "savedAt": 1797166980000
+  },
+  "2026-12-14": {
+   "key": "2026-12-14",
+   "kind": "lift",
+   "u": "lb",
+   "du": "mi",
+   "w": "A",
+   "list": [
+    [
+     "legpress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "inclinepress",
+     3,
+     "10–12",
+     12
+    ],
+    [
+     "latpull",
+     3,
+     "10–15",
+     15,
+     "This machine jumps in big steps: get 15 reps on every set before moving up."
+    ],
+    [
+     "legcurl",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "shpress",
+     2,
+     "10–12",
+     12
+    ],
+    [
+     "latraise",
+     2,
+     "12–15",
+     15
+    ],
+    [
+     "plank",
+     2,
+     "40–50 s",
+     40,
+     "Can’t hold 40 s? Do 3 × 20 s."
+    ]
+   ],
+   "ex": {
+    "legpress": [
+     [
+      70,
+      10
+     ],
+     [
+      70,
+      10
+     ],
+     [
+      70,
+      9
+     ]
+    ],
+    "inclinepress": [
+     [
+      50,
+      10
+     ],
+     [
+      50,
+      8
+     ],
+     [
+      50,
+      7
+     ]
+    ],
+    "latpull": [
+     [
+      75,
+      14
+     ],
+     [
+      75,
+      13
+     ],
+     [
+      75,
+      11
+     ]
+    ],
+    "legcurl": [
+     [
+      60,
+      14
+     ],
+     [
+      60,
+      12
+     ]
+    ],
+    "shpress": [
+     [
+      3,
+      10
+     ],
+     [
+      3,
+      8
+     ]
+    ],
+    "latraise": [
+     [
+      10,
+      15
+     ],
+     [
+      10,
+      14
+     ]
+    ],
+    "plank": [
+     [
+      null,
+      29
+     ],
+     [
+      null,
+      27
+     ]
+    ]
+   },
+   "warm": 7,
+   "warmInc": 5,
+   "warmDist": 0.37,
+   "savedAt": 1797249660000
+  }
+ }
+}

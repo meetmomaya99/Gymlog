@@ -2,7 +2,7 @@
 // Caches the app so it opens instantly and works fully offline.
 // Bump CACHE_VERSION whenever you deploy, so old caches are cleared.
 
-const CACHE_VERSION = 'gymlog-v10';
+const CACHE_VERSION = 'gymlog-v11';
 
 const CORE_FILES = [
   '/',

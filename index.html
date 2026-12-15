@@ -733,7 +733,7 @@ $('#view').addEventListener('change',e=>{
       if(!got||!Object.keys(got).length)return say('That file isn’t a Gym Log backup.');
       const n=Object.values(got).filter(s=>s.kind==='lift'||s.kind==='cardio').length;
       if(!cfg&&!got.settings)return say('This backup has no plan in it. Set up a plan first, then restore it.');
-      if(!confirm(`Restore this backup (${n} workout${n===1?'':'s'})? Days in the backup replace the same days here${got.settings&&cfg?', and its plan replaces your current plan':''}.`))return;
+      if(!confirm(`Restore this backup (${n} session${n===1?'':'s'})? Days in the backup replace the same days here${got.settings&&cfg?', and its plan replaces your current plan':''}.`))return;
       const before=JSON.stringify(store);
       Object.assign(store,got);
       try{persist()}catch(e){store=JSON.parse(before);return say('Couldn’t restore: this device’s storage is full or blocked.')}

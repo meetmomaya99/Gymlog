@@ -16,3 +16,7 @@
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
   Service-Worker-Allowed: /
+
+/samples/*
+  Content-Disposition: attachment
+  Cache-Control: no-cache

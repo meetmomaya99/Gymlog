@@ -28,6 +28,24 @@ A lightweight, offline-first Progressive Web App (PWA) for planning your gym wee
 
 ---
 
+## Sample data
+
+Five ready-made backups for trying the app or testing a change. Download one, open the app, and restore it: **Plan tab → Restore backup**, or **Restore backup** on the welcome screen of a fresh device.
+
+> Restoring replaces your plan and any days with the same dates. To keep your own log, download a backup first, or try the samples in a private browser window.
+
+| Sample | What it covers |
+|---|---|
+| [1 · Starter, mixed units](https://gymlog-2c0.pages.dev/samples/1-starter-mixed-units.json) | "Build up from 3 to 4 days", in week 4 and just moved to the 4-day split. Lifting in lb, distance in km, body in kg and cm. A skipped rest day and cardio done on a lifting day. |
+| [2 · 4 days, metric](https://gymlog-2c0.pages.dev/samples/2-four-days-metric.json) | Upper/lower 4 days a week, all metric. Week starts Sunday, rest on Saturday. Goblet squat swapped for barbell squat and face pulls added. Mid-plan fitness tests done. |
+| [3 · 2 days, imperial](https://gymlog-2c0.pages.dev/samples/3-two-days-imperial.json) | 2 days a week, all imperial, rest on Wednesday, plan starting mid-week. A missed workout done a day late, a custom workout, and a skipped day. |
+| [4 · Finished plan](https://gymlog-2c0.pages.dev/samples/4-finished-plan.json) | A completed 12-week, 3-days-a-week plan: about 60 sessions and all three rounds of fitness tests. Shows the "plan ended" screen. |
+| [5 · Old format](https://gymlog-2c0.pages.dev/samples/5-old-format.json) | A backup from an early version (one kg/lb switch, walk test in metres). Checks that old backups still restore and convert correctly. |
+
+The samples were made on 15 Dec 2026, and plans in progress are logged up to the day before. To move them to today's date, run `node samples/generate.js` (needs Node.js, nothing to install) and push. The files are also in the [`samples`](samples) folder.
+
+---
+
 ## Tech stack
 
 - Single HTML file — no build step, no dependencies, no framework
@@ -49,6 +67,7 @@ Gymlog/
 ├── robots.txt
 ├── sitemap.xml
 ├── icons/           # App icons (72px – 512px)
+├── samples/         # Sample backups to try the app, and the script that makes them
 └── screenshots/     # Store / PWA install screenshots
 ```
 
