@@ -84,6 +84,14 @@ select{flex:1;padding:0 10px}
 .conv h3{font-size:22px;margin-bottom:8px}.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}.pair>span{padding-bottom:10px;color:var(--mute);font-size:20px}
 .pair label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}.pair input{width:100%;padding:0 8px;text-align:center;font-family:"Barlow Condensed";font-weight:600;font-size:24px;background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:48px}
 .pair2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair2 table{margin-top:4px}.pair2 td,.pair2 th{font-variant-numeric:tabular-nums}
+.progs{border:0;padding:0;margin:18px 0 0}.progs legend{font-weight:600;padding:0;margin-bottom:8px}
+.prog{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;background:var(--card)}.prog.on{border:2px solid var(--blue);padding:11px;background:light-dark(#f3f6ff,#151d33)}
+.form .prog label.ptop{display:flex;gap:10px;align-items:flex-start;margin:0;cursor:pointer}.form .prog label.ptop input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.ptop b{font-size:17px}.ptop em{font-style:normal;font-size:12px;font-weight:600;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}.ptop .pd{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:2px}
+.wklbl{margin:10px 0 4px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.wkprev{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.wkprev span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute)}
+.wkprev b{display:block;width:100%;text-align:center;border-radius:6px;padding:4px 0;font-size:11px;font-weight:600;background:var(--field);color:var(--mute)}.wkprev b.lift{background:var(--blue);color:light-dark(#fff,#0d1014);font-size:13px}
+.form label.swpick{margin-top:12px}.plen{margin:8px 0 0;font-weight:600;color:var(--blue);font-size:15px}
 .warm{border-left:5px solid var(--red)}.warm h3{font-size:24px}
 .steps{margin:8px 0 12px;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
 .row{display:flex;gap:10px;align-items:center}
@@ -236,10 +244,10 @@ const LABEL={W:'Walk 30–40 min',C:'Cardio 30–40 min',I:'Intervals',R:'Rest',
 const DESC={W:'Brisk walk, on the treadmill or outside.',C:'Bike, elliptical or incline walk, at a pace where you can still talk in sentences.',I:'Bike: 5 min easy, then 8 rounds of 30 s hard and 90 s easy, then 5 min easy.',R:'Rest day. Still get your 8,000+ steps.',T:'Redo your fitness tests in the Tests tab. An easy walk after is fine.'};
 const FB3=w=>w%2?'B W A W B C R':'A W B W A C R',UL4=()=>'U1 L1 C U2 L2 I R';
 const PROGRAMS={
-mix:{n:'Full body, then upper/lower',d:'Good for most people. Three days a week of full-body workouts to build the habit, then four shorter, more focused days.',wk:(w,c)=>w<c.sw-1?FB3(w):UL4()},
-fb3:{n:'Full body, 3 days',d:'Workouts A and B, alternating. Walks and cardio on the other days.',wk:FB3},
-fb2:{n:'Full body, 2 days',d:'For a busy schedule: Workout A and Workout B each week, plus cardio.',wk:()=>'A W C W B W R'},
-ul4:{n:'Upper/lower, 4 days',d:'For people who already lift: two upper-body and two lower-body days a week.',wk:UL4}
+mix:{n:'Build up from 3 to 4 days',d:'Start with 3 full-body workouts a week. Once the habit sticks, move to 4 shorter workouts that focus on upper or lower body.',rec:1,wk:(w,c)=>w<c.sw-1?FB3(w):UL4()},
+fb3:{n:'3 days a week',d:'3 full-body workouts a week, with walks and cardio in between. Great for beginners.',wk:FB3},
+fb2:{n:'2 days a week',d:'2 full-body workouts a week, plus cardio. For a busy schedule.',wk:()=>'A W C W B W R'},
+ul4:{n:'4 days a week',d:'2 upper-body and 2 lower-body workouts a week. For people who already lift regularly.',wk:UL4}
 };
 const TODAY=keyOf(new Date());
 
@@ -487,16 +495,45 @@ function viewConvert(){
   return`<h2>Convert</h2><p class="last">Type in either box.</p>${CONV.map(([id,n,a,b,,, ,pace])=>`<section class="card conv"><h3>${n}</h3><div class="pair">${f(id,'a',a,pace)}<span aria-hidden="true">⇄</span>${f(id,'b',b,pace)}</div></section>`).join('')}
   <section class="card"><h3>Common weights</h3><div class="pair2"><table><thead><tr><th>lb</th><th>kg</th></tr></thead><tbody>${lbk.map(x=>row(x,(x*.45359237).toFixed(1))).join('')}</tbody></table><table><thead><tr><th>kg</th><th>lb</th></tr></thead><tbody>${kgl.map(x=>row(x,(x/.45359237).toFixed(1))).join('')}</tbody></table></div><p class="last">An Olympic barbell is 45 lb (20.4 kg); many kg bars are 20 kg (44.1 lb).</p></section>`;
 }
+const PORDER=['mix','fb2','fb3','ul4'];
+function weekPreview(st,pattern){
+  const chip=c=>W[c]?`<b class="lift">${esc(c)}</b>`:`<b>${c==='W'?'Walk':c==='C'?'Cardio':c==='I'?'Int.':'Rest'}</b>`;
+  return`<div class="wkprev">${pattern.split(' ').map((c,i)=>`<span><small>${esc(parseKey(addDays(st,i)).toLocaleDateString('en-US',{weekday:'short'}))}</small>${chip(c)}</span>`).join('')}</div>`;
+}
+function planLength(st,en){
+  if(!isKey(st)||!isKey(en)||en<st)return'';
+  const n=diffDays(st,en)+1,w=Math.floor(n/7),d=n%7;
+  return`${w?w+' week'+(w>1?'s':''):''}${w&&d?', ':''}${d?d+' day'+(d>1?'s':''):''} · ${fmtShort(st)} – ${fmtShort(en)}`;
+}
+function progSection(st,en,prog,sw){
+  if(!isKey(st))st=TODAY;
+  const weeks=isKey(en)&&en>=st?Math.ceil((diffDays(st,en)+1)/7):8;
+  sw=Math.min(Math.max(2,Math.round(num(sw)||4)),Math.max(2,weeks));
+  return`<legend>How many days a week will you lift?</legend>${PORDER.map(k=>{
+    const pr=PROGRAMS[k],on=k===prog;
+    let prev=k==='mix'?`<p class="wklbl">Weeks 1–${sw-1}</p>${weekPreview(st,FB3(0))}<p class="wklbl">From week ${sw}</p>${weekPreview(st,UL4())}`:`<p class="wklbl">A typical week</p>${weekPreview(st,pr.wk(0,{sw}))}`;
+    let extra='';
+    if(k==='mix'&&on)extra=weeks<2?`<p class="help">Your plan is too short to build up. Pick another option, or move the end date.</p>`:`<label class="swpick">Move to 4 days a week from<select id="csw">${Array.from({length:weeks-1},(_,i)=>i+2).map(w=>`<option value="${w}"${w===sw?' selected':''}>Week ${w} · starts ${esc(fmtDay(addDays(st,(w-1)*7)))}</option>`).join('')}</select><span class="help">Most beginners are ready by week 4.</span></label>`;
+    return`<div class="prog${on?' on':''}"><label class="ptop"><input type="radio" name="prog" value="${k}"${on?' checked':''}><span><b>${esc(pr.n)}</b>${pr.rec?' <em>Recommended</em>':''}<span class="pd">${esc(pr.d)}</span></span></label>${on?prev+extra:''}</div>`;
+  }).join('')}`;
+}
+let lastSw=null;
+function refreshPlanForm(){
+  const sec=$('#progsec');if(!sec)return;
+  if($('#csw'))lastSw=$('#csw').value;
+  const pick=document.querySelector('input[name=prog]:checked')?.value||'mix';
+  sec.innerHTML=progSection($('#cs').value,$('#ce').value,pick,$('#csw')?.value??lastSw);
+  $('#plen').textContent=planLength($('#cs').value,$('#ce').value);
+}
 function viewPlan(){
   const c=cfg||{},first=!cfg;
   const earliest=sessions().map(s=>s.key).sort()[0];
   const st=c.start||earliest||TODAY,en=c.end||addDays(st,8*7-1);
   const opt=(v,cur,t)=>`<option value="${v}"${v===cur?' selected':''}>${esc(t)}</option>`;
-  const prog=c.program||'mix';
+  const prog=c.program||'mix';lastSw=null;
   let h=first?`<h2>Welcome to Gym Log</h2><p>A simple training log for the gym. Pick your dates and a program, and it plans each week, suggests weights, and tells you when to go up. Everything is saved on this device; no account needed.</p>`:`<h2>Your plan</h2><p class="last">Changing your plan keeps every workout you’ve saved.</p>`;
-  h+=`<section class="card form"><label>Start date<input type="date" id="cs" value="${st}"></label><label>End date<input type="date" id="ce" value="${en}"><span class="help">For example, when your membership or program ends. Up to one year.</span></label>
-  <label>Program<select id="cp">${Object.entries(PROGRAMS).map(([k,p])=>opt(k,prog,p.n)).join('')}</select><span class="help" id="cpd">${esc(PROGRAMS[prog].d)}</span></label>
-  <label id="swrow"${prog==='mix'?'':' hidden'}>Switch to 4 days a week in week<input type="number" id="csw" inputmode="numeric" min="2" max="52" value="${c.sw||4}"><span class="help">Week 4 suits most beginners.</span></label>
+  h+=`<section class="card form"><label>Start date<input type="date" id="cs" value="${st}"></label><label>End date<input type="date" id="ce" value="${en}"><span class="help">For example, when your membership or program ends. Up to one year.</span></label><p class="plen" id="plen">${esc(planLength(st,en))}</p>
+  <fieldset class="progs" id="progsec">${progSection(st,en,prog,c.sw||4)}</fieldset>
   <label>Lifting weights<select id="cwu">${opt('lb',U(),'Pounds (lb)')}${opt('kg',U(),'Kilograms (kg)')}</select></label>
   <label>Distance<select id="cdu">${opt('mi',DU(),'Miles (mi)')}${opt('km',DU(),'Kilometres (km)')}</select><span class="help">For walks, cardio and the walk test.</span></label>
   <label>Body measurements<select id="cbu">${opt('imp',BU(),'Pounds and inches')}${opt('met',BU(),'Kilograms and centimetres')}</select><span class="help">For body weight and waist in Tests. Changing a unit converts what you’ve already saved.</span></label>
@@ -554,7 +591,7 @@ function save(){
   catch(e){if(prev)store[key]=prev;else delete store[key];$('#st').textContent='Couldn’t save: this device’s storage is full or blocked.'}
 }
 function savePlan(){
-  const s=$('#cs').value,e=$('#ce').value,p=$('#cp').value,sw=Math.round(num($('#csw').value)||4),msg=$('#cmsg');
+  const s=$('#cs').value,e=$('#ce').value,p=document.querySelector('input[name=prog]:checked')?.value||'mix',sw=Math.round(num($('#csw')?.value)||4),msg=$('#cmsg');
   if(!isKey(s)||!isKey(e))return msg.textContent='Pick a start and an end date.';
   const n=diffDays(s,e)+1;
   if(n<7)return msg.textContent='Make the plan at least one week long.';
@@ -592,7 +629,7 @@ $('#view').addEventListener('change',e=>{
   if(t.id==='wsel'){drafts[sel]=t.value?{w:t.value}:{w:''};keepDrafts();render()}
   else if(t.dataset.swap&&t.value){const i=+t.dataset.swap,old=curList[i];const nl=curList.slice();const keep=EX[old[0]].t!=='t'&&EX[old[0]].t!=='bw'&&EX[t.value].t!=='t'&&EX[t.value].t!=='bw';nl[i]=keep?[t.value,old[1],old[2],old[3]]:newItem(t.value,old[1]);setList(nl)}
   else if(t.id==='addex'&&t.value){setList(curList.concat([newItem(t.value)]))}
-  else if(t.id==='cp'){$('#cpd').textContent=PROGRAMS[t.value].d;$('#swrow').hidden=t.value!=='mix'}
+  else if(t.name==='prog'||t.id==='cs'||t.id==='ce'||t.id==='csw')refreshPlanForm();
   else if(t.id==='imp'&&t.files[0]){
     t.files[0].text().then(txt=>{
       const d=JSON.parse(txt);if(!d||d.app!=='gymlog'||typeof d.store!=='object')throw 0;
