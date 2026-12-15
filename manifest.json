@@ -160,6 +160,18 @@
           "sizes": "96x96"
         }
       ]
+    },
+    {
+      "name": "Convert units",
+      "short_name": "Convert",
+      "description": "Convert lb/kg, miles/km, speed and pace",
+      "url": "/?page=convert",
+      "icons": [
+        {
+          "src": "/icons/icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ],
   "launch_handler": {

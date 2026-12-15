@@ -17,6 +17,8 @@ A lightweight, offline-first Progressive Web App (PWA) for planning your gym wee
 - **Smart weights** — shows last time's numbers and says "Go up" when you hit every rep
 - **Calendar** — done, missed, and upcoming days at a glance
 - **History** — every saved session, with Copy log
+- **Mix your units** — lifting in lb or kg, distance in miles or km, body measurements in lb/in or kg/cm; saved entries convert when you switch
+- **Convert tab** — lb ⇄ kg, miles ⇄ km, treadmill speed, pace and inches ⇄ cm, plus a common-weights table
 - **Fitness tests** — push-ups, squats, plank, walk test, and more, with progress since the start
 - **Backup and restore** — download your data to a file and restore it on any device
 - **Offline support** — works fully without an internet connection (service worker)

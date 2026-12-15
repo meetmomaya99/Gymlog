@@ -48,8 +48,9 @@ header p{margin:4px 0 0;color:#dbe4ff;font-size:14px}
 .stats{display:flex;gap:18px;margin-top:12px}
 .stats div{font-size:13px;color:#dbe4ff}.stats b{display:block;font-family:"Barlow Condensed";font-size:28px;color:#fff;line-height:1}
 nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
-nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px}
-nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:48px;font-weight:600;font-size:15px;color:var(--mute);padding:0 2px}
+nav .wrap{display:flex;padding:0 2px}nav .wrap button{flex:1 1 auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:48px;font-weight:600;font-size:14px;letter-spacing:-.01em;color:var(--mute);padding:0 1px}
+@media (max-width:400px){nav button{font-size:12.5px}}
 nav button[aria-current=page]{color:var(--blue);border-bottom-color:var(--blue)}
 #banner{margin:12px 0 0;font-size:14px;color:var(--mute)}
 
@@ -80,6 +81,9 @@ select{flex:1;padding:0 10px}
 .chg{margin-top:10px;font-size:14px}.chg summary{color:var(--blue);font-weight:600;cursor:pointer;padding:6px 0;width:max-content}.chg .row{margin-top:6px}.chg select{min-width:0}
 .link-in{background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-decoration:underline}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}.trio input{width:100%;padding:0 8px;text-align:center;font-family:"Barlow Condensed";font-weight:600;font-size:22px}
+.conv h3{font-size:22px;margin-bottom:8px}.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}.pair>span{padding-bottom:10px;color:var(--mute);font-size:20px}
+.pair label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}.pair input{width:100%;padding:0 8px;text-align:center;font-family:"Barlow Condensed";font-weight:600;font-size:24px;background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:48px}
+.pair2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair2 table{margin-top:4px}.pair2 td,.pair2 th{font-variant-numeric:tabular-nums}
 .warm{border-left:5px solid var(--red)}.warm h3{font-size:24px}
 .steps{margin:8px 0 12px;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
 .row{display:flex;gap:10px;align-items:center}
@@ -137,6 +141,7 @@ h2{font-size:28px;margin:18px 0 4px}
   <button type="button" data-tab="calendar">Calendar</button>
   <button type="button" data-tab="history">History</button>
   <button type="button" data-tab="tests">Tests</button>
+  <button type="button" data-tab="convert">Convert</button>
   <button type="button" data-tab="plan">Plan</button>
 </div></nav>
 <main><div class="wrap">
@@ -243,15 +248,50 @@ let PLAN={},NOTES={},TDAYS=[],FIRST=TODAY,LAST=TODAY,sel=TODAY;
 try{drafts=JSON.parse(localStorage.getItem('gymlog.drafts')||'{}')||{}}catch(e){drafts={}}
 const keepDrafts=()=>{try{localStorage.setItem('gymlog.drafts',JSON.stringify(drafts))}catch(e){}};
 const $=s=>document.querySelector(s);
-const U=()=>cfg?.units==='kg'?'kg':'lb';
+const U=()=>cfg?.wu||(cfg?.units==='kg'?'kg':'lb');          /* lifting weights: lb | kg */
+const BU=()=>cfg?.bu||(cfg?.units==='kg'?'met':'imp');        /* body: imp (lb, in) | met (kg, cm) */
+const FAC={lb:{kg:.45359237},kg:{lb:1/.45359237},mi:{km:1.609344},km:{mi:1/1.609344},in:{cm:2.54},cm:{in:1/2.54}};
+const cv=(v,from,to,dp=1)=>v==null||!from||from===to||!FAC[from]?.[to]?v:Math.round(v*FAC[from][to]*10**dp)/10**dp;
+const bodyW=b=>b==='met'?'kg':'lb',bodyL=b=>b==='met'?'cm':'in';
+/* a saved entry shown in today's units (entries remember the units they were saved in) */
+function inUnits(s){
+  if(!s||typeof s!=='object')return s;
+  if(s.kind==='lift'){
+    const conv=s.u&&s.u!==U(),ex={};
+    for(const[id,sets]of Object.entries(s.ex||{}))ex[id]=conv&&EX[id]&&(EX[id].t==='w'||EX[id].t==='a')?(sets||[]).map(x=>x&&[cv(x[0],s.u,U()),x[1]]):sets;
+    return{...s,ex,conv,warmDist:cv(s.warmDist,s.du,DU(),2)};
+  }
+  if(s.kind==='cardio')return{...s,dist:cv(s.dist,s.du,DU(),2)};
+  if(s.kind==='tests'){
+    const v={},m={weight:[bodyW(s.bu),bodyW(BU()),1],waist:[bodyL(s.bu),bodyL(BU()),1],walk:[s.du,DU(),2]};
+    for(const[id,a]of Object.entries(s.v||{}))v[id]=m[id]?(a||[]).map(x=>cv(x,m[id][0],m[id][1],m[id][2])):a;
+    return{...s,v};
+  }
+  return s;
+}
+/* older saves had one lb/kg switch and no units on entries: fill them in once */
+function migrate(){
+  if(!cfg)return false;
+  let ch=false;const leg=cfg.units==='kg'||cfg.units==='lb'?cfg.units:null;
+  if(!cfg.wu){cfg.wu=leg||'lb';cfg.du=leg==='kg'?'km':'mi';cfg.bu=leg==='kg'?'met':'imp';ch=true}
+  const lw=leg||cfg.wu,ld=leg?(leg==='kg'?'km':'mi'):cfg.du,lb=leg?(leg==='kg'?'met':'imp'):cfg.bu;
+  for(const x of Object.values(store)){
+    if(!x||typeof x!=='object')continue;
+    if(x.kind==='lift'&&!x.u){x.u=lw;x.du=ld;ch=true}
+    if(x.kind==='cardio'&&!x.du){x.du=ld;ch=true}
+    if(x.kind==='tests'&&!x.bu){x.bu=lb;x.du=ld;if(leg==='kg'&&Array.isArray(x.v?.walk))x.v.walk=x.v.walk.map(w=>w==null?w:w/1000);ch=true}
+  }
+  if('units'in cfg){delete cfg.units;ch=true}
+  return ch;
+}
 const KG_STEP={5:2,10:5,15:5};
 const stepOf=d=>d.t==='u'||U()==='lb'?d.step:KG_STEP[d.step]||2.5;
 const startOf=d=>{if(d.start==null)return null;if(d.t==='u'||U()==='lb')return d.start;const s=stepOf(d);return Math.max(s,Math.round(d.start*.4536/s)*s)};
 const unit=d=>d.t==='u'?'units':d.t==='a'?U()+' help':d.each?U()+' each':U();
-const sessions=()=>Object.values(store).filter(s=>s&&(s.kind==='lift'||s.kind==='cardio'||s.kind==='skip')).sort((a,b)=>a.key<b.key?1:-1);
+const sessions=()=>Object.values(store).filter(s=>s&&(s.kind==='lift'||s.kind==='cardio'||s.kind==='skip')).map(inUnits).sort((a,b)=>a.key<b.key?1:-1);
 const hasReps=sets=>Array.isArray(sets)&&sets.some(x=>x&&x[1]!=null);
 const isDone=k=>{const s=store[k];return !!s&&(s.kind==='cardio'||(s.kind==='lift'&&Object.values(s.ex||{}).some(hasReps)))};
-const tests=()=>{const kg=U()==='kg';return[['weight','Body weight',kg?'kg':'lb'],['waist','Waist',kg?'cm':'in'],['push','Push-ups','reps'],['squat','Squats in 60 s','reps'],['plank','Plank','s'],['walk','Walk test, 12 min',kg?'m':'mi'],['rhr','Resting heart rate','bpm']]};
+const tests=()=>{return[['weight','Body weight',bodyW(BU())],['waist','Waist',bodyL(BU())],['push','Push-ups','reps'],['squat','Squats in 60 s','reps'],['plank','Plank','s'],['walk','Walk test, 12 min',DU()],['rhr','Resting heart rate','bpm']]};
 
 function build(){
   PLAN={};NOTES={};TDAYS=[];
@@ -273,7 +313,7 @@ function build(){
 }
 
 function lastFor(id,before){
-  for(const s of sessions())if(s.kind==='lift'&&s.key<before&&hasReps(s.ex?.[id]))return{key:s.key,sets:s.ex[id]};
+  for(const s of sessions())if(s.kind==='lift'&&s.key<before&&hasReps(s.ex?.[id]))return{key:s.key,sets:s.ex[id],conv:s.conv};
   return null;
 }
 function suggest(id,it,k){
@@ -281,7 +321,8 @@ function suggest(id,it,k){
   if(d.t==='t'||d.t==='bw')return{L};
   if(!L)return{w:startOf(d),L:null};
   const done=L.sets.filter(x=>x&&x[1]!=null);
-  const lw=(done.find(x=>x[0]!=null)||[])[0]??startOf(d);
+  let lw=(done.find(x=>x[0]!=null)||[])[0]??startOf(d);
+  if(L.conv&&lw!=null&&d.t!=='u'){const st=stepOf(d);lw=Math.max(d.t==='a'?0:st,Math.round(lw/st)*st)}
   const hit=done.length>=it[1]&&done.every(x=>x[1]>=it[3]);
   let w=lw;if(hit&&lw!=null)w=d.t==='a'?Math.max(0,lw-stepOf(d)):lw+stepOf(d);
   return{w,L,hit};
@@ -330,7 +371,7 @@ function lightSet(list,k){
   return`1 set of 10 ${esc(d.n.toLowerCase())} at ${lw} ${unit(d)} (about half of today’s ${w}), before your real sets.`;
 }
 function viewToday(){
-  const k=sel,code=PLAN[k],saved=store[k],dr=drafts[k];
+  const k=sel,code=PLAN[k],saved=inUnits(store[k]),dr=drafts[k];
   const pickv=dr&&'w'in dr?dr.w:saved?.kind==='lift'?saved.w:saved?.kind==='skip'?'skip':saved?.kind==='cardio'?'':(W[code]?code:'');
   const wk=W[pickv]?pickv:'';
   let h=`<div class="datebar"><button type="button" class="nav" data-go="-1" aria-label="Previous day">‹</button><div><div class="dname">${esc(fmtDay(k,1))}</div><div class="plan">Plan: ${esc(code?(W[code]?W[code].name:LABEL[code]):'nothing planned')}</div></div><button type="button" class="nav" data-go="1" aria-label="Next day">›</button></div>`;
@@ -390,7 +431,7 @@ function viewCalendar(){
   }
   return h+`<p class="legend">A, B: full body · U1, U2: upper · L1, L2: lower · ✓ saved · ✗ skipped · red ring: today. Tap a day to log it.</p>`;
 }
-const DU=()=>U()==='kg'?'km':'mi';
+const DU=()=>cfg?.du||(cfg?.units==='kg'?'km':'mi');        /* distance: mi | km */
 const walkText=(m,i,d)=>[m!=null&&m+' min',d!=null&&d+' '+DU(),i!=null&&i+'% incline'].filter(Boolean).join(' · ');
 /* three boxes: minutes, incline, distance */
 function walkFields(pre,m,i,d,mph,long){
@@ -423,11 +464,28 @@ function viewHistory(){
   }).join('');
 }
 function viewTests(){
-  const r=store.tests?.v||{},dr=drafts.tests||{},cols=[FIRST,...TDAYS];
+  const r=inUnits(store.tests)?.v||{},dr=drafts.tests||{},cols=[FIRST,...TDAYS];
   const val=(id,i)=>dr[id]?.[i]??r[id]?.[i]??'';
   const diff=(id,i)=>{if(!i)return'';const b=num(r[id]?.[0]),v=num(r[id]?.[i]);if(v==null||b==null)return'';const d=Math.round((v-b)*10)/10;return`<small>${d>0?'+':''}${d}</small>`};
   return`<h2>Fitness tests</h2><p class="last">Do these in your first week, then again on each test day to see how far you’ve come. Weigh in and measure your waist in the morning.</p><table><thead><tr><th>Test</th>${cols.map((k,i)=>`<th>${i?'':'Start<br>'}${esc(fmtShort(k))}</th>`).join('')}</tr></thead><tbody>${tests().map(([id,n,u])=>`<tr><td>${esc(n)}<small>${esc(u)}</small></td>${cols.map((k,i)=>`<td><input type="number" inputmode="decimal" step="any" data-rt="${id}" data-i="${i}" value="${esc(val(id,i))}" aria-label="${esc(n)} ${i?esc(fmtShort(k)):'start'}">${diff(id,i)}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <section class="card"><h3>How to do each test</h3><ul class="howto"><li><b>Push-ups:</b> as many as you can with good form. Knee push-ups are fine; use the same kind every time.</li><li><b>Squats in 60 s:</b> bodyweight squats to a chair height, as many as you can in a minute.</li><li><b>Plank:</b> hold on your forearms as long as you can with a straight body.</li><li><b>Walk test:</b> walk as far as you can in 12 minutes, no running, on a flat treadmill or track.</li><li><b>Resting heart rate:</b> count your pulse for 60 s in the morning before you get up.</li></ul></section>`;
+}
+/* converters: [id, title, left unit, right unit, left→right, right→left, decimals, pace?] */
+const CONV=[
+  ['w','Weight','lb','kg',x=>x*.45359237,x=>x/.45359237,1],
+  ['d','Distance','mi','km',x=>x*1.609344,x=>x/1.609344,2],
+  ['s','Treadmill speed','mph','km/h',x=>x*1.609344,x=>x/1.609344,1],
+  ['p','Pace','min/mi','min/km',x=>x/1.609344,x=>x*1.609344,0,1],
+  ['l','Length','in','cm',x=>x*2.54,x=>x/2.54,1]
+];
+const fmtPace=m=>{if(!isFinite(m)||m<=0)return'';let mm=Math.floor(m),ss=Math.round((m-mm)*60);if(ss===60){mm++;ss=0}return mm+':'+pad(ss)};
+const readPace=t=>{t=String(t).trim();if(!t)return null;if(t.includes(':')){const[a,b]=t.split(':');const m=Number(a),s=Number(b||0);return isFinite(m)&&isFinite(s)?m+s/60:null}return num(t)};
+function viewConvert(){
+  const f=(id,side,u,pace)=>`<label><span>${esc(u)}</span><input ${pace?'type="text" inputmode="decimal" placeholder="12:00"':'type="number" inputmode="decimal" step="any" min="0"'} data-cv="${id}" data-side="${side}" aria-label="${esc(u)}"></label>`;
+  const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+  const lbk=[2.5,5,10,15,20,25,35,45],kgl=[1.25,2.5,5,10,15,20,25];
+  return`<h2>Convert</h2><p class="last">Type in either box.</p>${CONV.map(([id,n,a,b,,, ,pace])=>`<section class="card conv"><h3>${n}</h3><div class="pair">${f(id,'a',a,pace)}<span aria-hidden="true">⇄</span>${f(id,'b',b,pace)}</div></section>`).join('')}
+  <section class="card"><h3>Common weights</h3><div class="pair2"><table><thead><tr><th>lb</th><th>kg</th></tr></thead><tbody>${lbk.map(x=>row(x,(x*.45359237).toFixed(1))).join('')}</tbody></table><table><thead><tr><th>kg</th><th>lb</th></tr></thead><tbody>${kgl.map(x=>row(x,(x/.45359237).toFixed(1))).join('')}</tbody></table></div><p class="last">An Olympic barbell is 45 lb (20.4 kg); many kg bars are 20 kg (44.1 lb).</p></section>`;
 }
 function viewPlan(){
   const c=cfg||{},first=!cfg;
@@ -439,7 +497,9 @@ function viewPlan(){
   h+=`<section class="card form"><label>Start date<input type="date" id="cs" value="${st}"></label><label>End date<input type="date" id="ce" value="${en}"><span class="help">For example, when your membership or program ends. Up to one year.</span></label>
   <label>Program<select id="cp">${Object.entries(PROGRAMS).map(([k,p])=>opt(k,prog,p.n)).join('')}</select><span class="help" id="cpd">${esc(PROGRAMS[prog].d)}</span></label>
   <label id="swrow"${prog==='mix'?'':' hidden'}>Switch to 4 days a week in week<input type="number" id="csw" inputmode="numeric" min="2" max="52" value="${c.sw||4}"><span class="help">Week 4 suits most beginners.</span></label>
-  <label>Weights in<select id="cu">${opt('lb',c.units||'lb','Pounds (lb)')}${opt('kg',c.units||'lb','Kilograms (kg)')}</select></label>
+  <label>Lifting weights<select id="cwu">${opt('lb',U(),'Pounds (lb)')}${opt('kg',U(),'Kilograms (kg)')}</select></label>
+  <label>Distance<select id="cdu">${opt('mi',DU(),'Miles (mi)')}${opt('km',DU(),'Kilometres (km)')}</select><span class="help">For walks, cardio and the walk test.</span></label>
+  <label>Body measurements<select id="cbu">${opt('imp',BU(),'Pounds and inches')}${opt('met',BU(),'Kilograms and centimetres')}</select><span class="help">For body weight and waist in Tests. Changing a unit converts what you’ve already saved.</span></label>
   <p class="last" id="cmsg" role="status"></p><button type="button" class="primary" id="csave">${first?'Start my plan':'Save plan'}</button></section>`;
   if(!first)h+=`<section class="card"><h3>Backup</h3><p class="last">Your log lives on this device only. Download a backup now and then, and restore it on a new phone or browser.</p><div class="row" style="flex-wrap:wrap"><button type="button" class="ghost" id="exp">Download backup</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restore backup<input type="file" id="imp" accept="application/json,.json" hidden></label></div><p class="last" id="bkst"></p></section>
   <section class="card"><h3>Start over</h3><p class="last">Delete your plan and every saved workout from this device.</p><button type="button" class="ghost danger" id="wipe">Delete all my data</button></section>`;
@@ -451,10 +511,10 @@ function viewPlan(){
 function render(){
   if(document.activeElement?.tagName==='INPUT'&&document.activeElement.closest('#view')&&mode!=='connecting'){pending=true;return}
   pending=false;
-  if(!cfg&&mode!=='connecting')view='plan';
+  if(!cfg&&mode!=='connecting'&&view!=='convert')view='plan';
   stats();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===view?'page':'false'));
-  $('#view').innerHTML=mode==='connecting'?'':view==='calendar'?viewCalendar():view==='history'?viewHistory():view==='tests'?viewTests():view==='plan'?viewPlan():viewToday();
+  $('#view').innerHTML=mode==='connecting'?'':view==='calendar'?viewCalendar():view==='history'?viewHistory():view==='tests'?viewTests():view==='plan'?viewPlan():view==='convert'?viewConvert():viewToday();
   const bar=$('#savebar');bar.hidden=!(view==='today'||view==='tests')||!cfg;
   const saved=view==='tests'?store.tests:store[sel],dirty=view==='tests'?!!drafts.tests:!!drafts[sel];
   $('#st').textContent=dirty?'Not saved yet':saved?.savedAt?'Saved '+new Date(saved.savedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not saved yet';
@@ -474,9 +534,9 @@ function save(){
   if(busy)return;
   let key,obj;
   if(view==='tests'){
-    const v=JSON.parse(JSON.stringify(store.tests?.v||{}));
+    const v=JSON.parse(JSON.stringify(inUnits(store.tests)?.v||{}));
     document.querySelectorAll('#view input[data-rt]').forEach(i=>{const id=i.dataset.rt;v[id]=v[id]||[];v[id][+i.dataset.i]=num(i.value)});
-    key='tests';obj={key,kind:'tests',v,savedAt:Date.now()};
+    key='tests';obj={key,kind:'tests',v,bu:BU(),du:DU(),savedAt:Date.now()};
   }else{
     const wsel=$('#wsel');key=sel;
     if(wsel?.value==='skip'){
@@ -484,9 +544,9 @@ function save(){
     }else if(wsel?.value){
       const ex=collect();
       if(!Object.values(ex).some(hasReps)){$('#st').textContent='Type your reps first';return}
-      obj={key,kind:'lift',w:wsel.value,list:curList,ex,warm:num($('#wmin')?.value),warmInc:num($('#winc')?.value),warmDist:num($('#wdist')?.value),savedAt:Date.now()};
+      obj={key,kind:'lift',u:U(),du:DU(),w:wsel.value,list:curList,ex,warm:num($('#wmin')?.value),warmInc:num($('#winc')?.value),warmDist:num($('#wdist')?.value),savedAt:Date.now()};
     }else{
-      obj={key,kind:'cardio',code:W[PLAN[key]]?'C':(PLAN[key]||'C'),min:num($('#cmin')?.value),inc:num($('#cinc')?.value),dist:num($('#cdist')?.value),savedAt:Date.now()};
+      obj={key,kind:'cardio',du:DU(),code:W[PLAN[key]]?'C':(PLAN[key]||'C'),min:num($('#cmin')?.value),inc:num($('#cinc')?.value),dist:num($('#cdist')?.value),savedAt:Date.now()};
     }
   }
   const prev=store[key];store[key]=obj;
@@ -494,15 +554,15 @@ function save(){
   catch(e){if(prev)store[key]=prev;else delete store[key];$('#st').textContent='Couldn’t save: this device’s storage is full or blocked.'}
 }
 function savePlan(){
-  const s=$('#cs').value,e=$('#ce').value,p=$('#cp').value,sw=Math.round(num($('#csw').value)||4),u=$('#cu').value,msg=$('#cmsg');
+  const s=$('#cs').value,e=$('#ce').value,p=$('#cp').value,sw=Math.round(num($('#csw').value)||4),msg=$('#cmsg');
   if(!isKey(s)||!isKey(e))return msg.textContent='Pick a start and an end date.';
   const n=diffDays(s,e)+1;
   if(n<7)return msg.textContent='Make the plan at least one week long.';
   if(n>366)return msg.textContent='Keep the plan to one year or less.';
   if(p==='mix'&&(sw<2||sw>Math.ceil(n/7)))return msg.textContent=`Pick a switch week from 2 to ${Math.ceil(n/7)}.`;
   const was=!cfg;
-  cfg={key:'settings',kind:'settings',start:s,end:e,program:p,sw,units:u,savedAt:Date.now()};
-  store.settings=cfg;
+  cfg={key:'settings',kind:'settings',start:s,end:e,program:p,sw,wu:$('#cwu').value,du:$('#cdu').value,bu:$('#cbu').value,savedAt:Date.now()};
+  store.settings=cfg;migrate();
   try{persist()}catch(err){return msg.textContent='Couldn’t save: this device’s storage is full or blocked.'}
   build();
   if(was)go('today');else{render();$('#cmsg').textContent='Plan saved.'}
@@ -515,6 +575,12 @@ function liftDraft(list){
 function setList(list){liftDraft(list);render()}
 $('#view').addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset.cv){
+    const c=CONV.find(x=>x[0]===t.dataset.cv),other=document.querySelector(`[data-cv="${c[0]}"][data-side="${t.dataset.side==='a'?'b':'a'}"]`);
+    const v=c[7]?readPace(t.value):num(t.value),out=v==null?null:(t.dataset.side==='a'?c[4]:c[5])(v);
+    other.value=out==null?'':c[7]?fmtPace(out):String(Math.round(out*10**c[6])/10**c[6]);
+    return;
+  }
   if(t.dataset.rt){drafts.tests=drafts.tests||{};const v=drafts.tests[t.dataset.rt]=drafts.tests[t.dataset.rt]||[];v[+t.dataset.i]=t.value}
   else if(t.dataset.ex||/^w(min|inc|dist)$/.test(t.id)){liftDraft()}
   else if(/^c(min|inc|dist)$/.test(t.id)){drafts[sel]={w:'',min:$('#cmin').value,inc:$('#cinc').value,dist:$('#cdist').value}}
@@ -532,7 +598,7 @@ $('#view').addEventListener('change',e=>{
       const d=JSON.parse(txt);if(!d||d.app!=='gymlog'||typeof d.store!=='object')throw 0;
       const n=Object.values(d.store).filter(s=>s&&(s.kind==='lift'||s.kind==='cardio')).length;
       if(!confirm(`Restore this backup (${n} workouts)? Days in the backup replace the same days here${d.store.settings?', and its plan replaces your current plan':''}.`))return;
-      Object.assign(store,d.store);persist();cfg=store.settings||cfg;build();render();
+      Object.assign(store,d.store);cfg=store.settings||cfg;migrate();persist();build();render();
       const o=$('#bkst');if(o)o.textContent='Backup restored.';
     }).catch(()=>{const o=$('#bkst');if(o)o.textContent='That file isn’t a Gym Log backup.'});
   }
@@ -565,12 +631,13 @@ $('#view').addEventListener('click',e=>{
 $('#save').addEventListener('click',save);
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function go(v){view=v;if(location.hash!=='#'+v)location.hash=v;render();window.scrollTo(0,0)}
-function fromHash(){const h=location.hash.slice(1)||new URLSearchParams(location.search).get('page')||'';view=['today','calendar','history','tests','plan'].includes(h)?h:'today';render()}
+function fromHash(){const h=location.hash.slice(1)||new URLSearchParams(location.search).get('page')||'';view=['today','calendar','history','tests','convert','plan'].includes(h)?h:'today';render()}
 addEventListener('hashchange',fromHash);
 
 function load(){
   try{store=JSON.parse(localStorage.getItem('gymlog.local')||'{}')||{}}catch(e){store={}}
   cfg=store.settings?.kind==='settings'&&isKey(store.settings.start)&&isKey(store.settings.end)?store.settings:null;
+  if(migrate())try{persist()}catch(e){}
   mode='local';build();
 }
 load();fromHash();
