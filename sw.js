@@ -1,13 +1,11 @@
 // Gym Log Service Worker
-// Caches the app shell so it loads instantly and works fully offline.
-// Update CACHE_VERSION whenever you deploy a new version of the app —
-// this forces users to get the latest files.
+// Caches the app so it opens instantly and works fully offline.
+// Bump CACHE_VERSION whenever you deploy, so old caches are cleared.
 
-const CACHE_VERSION = 'gymlog-v9';
+const CACHE_VERSION = 'gymlog-v10';
 
 const CORE_FILES = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
@@ -16,70 +14,93 @@ const CORE_FILES = [
 // Google Fonts are the only outside files the app uses; cache them too.
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
+// How long a page load waits for the network before using the cached copy.
+const NETWORK_WAIT_MS = 3000;
+
 // ── Install ────────────────────────────────────────────────────────
-// Pre-cache the core files so the app is available offline immediately.
 self.addEventListener('install', function(event) {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then(function(cache) {
-      return cache.addAll(CORE_FILES);
-    }).then(function() {
-      // Skip waiting so the new SW activates immediately
-      return self.skipWaiting();
-    })
+    caches.open(CACHE_VERSION)
+      .then(function(cache) { return cache.addAll(CORE_FILES); })
+      .then(function() { return self.skipWaiting(); })
   );
 });
 
 // ── Activate ───────────────────────────────────────────────────────
-// Delete any old caches from previous versions.
+// Delete caches from older versions, then take over open pages.
 self.addEventListener('activate', function(event) {
   event.waitUntil(
-    caches.keys().then(function(cacheNames) {
+    caches.keys().then(function(names) {
       return Promise.all(
-        cacheNames
-          .filter(function(name) { return name !== CACHE_VERSION; })
-          .map(function(name) { return caches.delete(name); })
+        names.filter(function(n) { return n !== CACHE_VERSION; })
+             .map(function(n) { return caches.delete(n); })
       );
-    }).then(function() {
-      // Take control of all open pages immediately
-      return self.clients.claim();
-    })
+    }).then(function() { return self.clients.claim(); })
   );
 });
 
-// ── Fetch ──────────────────────────────────────────────────────────
-// Strategy: stale-while-revalidate. Serve from cache right away, then
-// refresh the cached copy from the network in the background.
-self.addEventListener('fetch', function(event) {
-  // Only handle GET requests
-  if (event.request.method !== 'GET') return;
+function cacheable(res) {
+  return res && (res.status === 200 || res.type === 'opaque') && !res.redirected;
+}
 
-  const url = new URL(event.request.url);
+// Page loads: network first, so a new version shows up on the next open.
+// Falls back to the cached copy when offline or when the network is slow.
+function pageLoad(request, key) {
+  return caches.open(CACHE_VERSION).then(function(cache) {
+    const network = fetch(request).then(function(res) {
+      if (cacheable(res)) cache.put(key, res.clone());
+      return res;
+    });
+    const slow = new Promise(function(resolve) {
+      setTimeout(function() { resolve(null); }, NETWORK_WAIT_MS);
+    });
+    return Promise.race([network.catch(function() { return null; }), slow]).then(function(res) {
+      if (res) return res;
+      return cache.match(key).then(function(cached) {
+        if (cached) return cached;
+        return network.catch(function() {
+          return new Response(
+            '<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<h1 style="font-family:system-ui">You are offline</h1>' +
+            '<p style="font-family:system-ui">Open Gym Log once while connected to use it offline.</p>',
+            { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+          );
+        });
+      });
+    });
+  });
+}
+
+// Everything else: serve from cache right away, refresh it in the background.
+function fromCache(request) {
+  return caches.open(CACHE_VERSION).then(function(cache) {
+    return cache.match(request).then(function(cached) {
+      const network = fetch(request).then(function(res) {
+        if (cacheable(res)) cache.put(request, res.clone());
+        return res;
+      }).catch(function() {
+        return cached || Response.error();
+      });
+      return cached || network;
+    });
+  });
+}
+
+self.addEventListener('fetch', function(event) {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && FONT_HOSTS.indexOf(url.hostname) === -1) return;
 
-  // Page loads (including ?page= shortcuts) all use the cached app shell
-  const key = event.request.mode === 'navigate' ? '/' : event.request;
+  if (request.mode === 'navigate' && sameOrigin) {
+    // The app and its ?page= shortcuts share one copy; other pages
+    // (like the privacy policy) keep their own.
+    const isApp = url.pathname === '/' || url.pathname === '/index.html';
+    event.respondWith(pageLoad(request, isApp ? '/' : url.pathname));
+    return;
+  }
 
-  event.respondWith(
-    caches.open(CACHE_VERSION).then(function(cache) {
-      return cache.match(key).then(function(cachedResponse) {
-        const fetchPromise = fetch(event.request).then(function(networkResponse) {
-          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-            cache.put(key, networkResponse.clone());
-          }
-          return networkResponse;
-        }).catch(function() {
-          if (cachedResponse) return cachedResponse;
-          if (event.request.mode === 'navigate') {
-            return new Response(
-              '<h1>You are offline</h1><p>Open Gym Log while connected once to enable offline access.</p>',
-              { headers: { 'Content-Type': 'text/html' } }
-            );
-          }
-          return Response.error();
-        });
-        return cachedResponse || fetchPromise;
-      });
-    })
-  );
+  event.respondWith(fromCache(request));
 });
