@@ -79,6 +79,7 @@ select{flex:1;padding:0 10px}
 .cardio p{margin:0 0 12px;color:var(--mute)}
 .chg{margin-top:10px;font-size:14px}.chg summary{color:var(--blue);font-weight:600;cursor:pointer;padding:6px 0;width:max-content}.chg .row{margin-top:6px}.chg select{min-width:0}
 .link-in{background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-decoration:underline}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}.trio input{width:100%;padding:0 8px;text-align:center;font-family:"Barlow Condensed";font-weight:600;font-size:22px}
 .warm{border-left:5px solid var(--red)}.warm h3{font-size:24px}
 .steps{margin:8px 0 12px;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
 .row{display:flex;gap:10px;align-items:center}
@@ -339,8 +340,10 @@ function viewToday(){
   h+=`<label class="pick">Log <select id="wsel"><option value=""${pickv===''?' selected':''}>${esc(code&&!W[code]?LABEL[code]:'Cardio or rest')}</option><option value="skip"${pickv==='skip'?' selected':''}>Didn’t go to the gym</option>${Object.keys(W).filter(c=>c!=='X').concat('X').map(c=>`<option value="${c}"${c===wk?' selected':''}>${esc(c==='X'?'Custom: pick your own':W[c].name)}</option>`).join('')}</select></label>`;
   if(wk){
     curList=listFor(wk,k);
-    const wm=dr&&'warm'in dr?dr.warm:(saved?.kind==='lift'?saved.warm:'');
-    h+=`<section class="card cardio warm"><div class="exh"><h3>Warm-up</h3><span class="tgt">10 min</span></div><ul class="steps"><li><b>Walk 5–8 min</b> on the treadmill, brisk with a little incline, until you’re warm.</li><li><b>Loosen up 2 min:</b> 10 arm circles, 10 leg swings per leg, 10 bodyweight squats.</li><li><b>Light set:</b> ${lightSet(curList,k)}</li></ul><label class="row">Minutes walked <input id="wmin" type="number" inputmode="numeric" min="0" value="${esc(wm??'')}" placeholder="8"></label></section>`;
+    const sl=saved?.kind==='lift'?saved:{};
+    const wm=dr&&'warm'in dr?dr.warm:sl.warm,wi=dr&&'warmInc'in dr?dr.warmInc:sl.warmInc,wd=dr&&'warmDist'in dr?dr.warmDist:sl.warmDist;
+    const lw=lastWalk(k,s=>s.kind==='lift'&&[s.warm,s.warmInc,s.warmDist]);
+    h+=`<section class="card cardio warm"><div class="exh"><h3>Warm-up</h3><span class="tgt">10 min</span></div><ul class="steps"><li><b>Walk 5–8 min</b> on the treadmill, brisk with a little incline, until you’re warm.</li><li><b>Loosen up 2 min:</b> 10 arm circles, 10 leg swings per leg, 10 bodyweight squats.</li><li><b>Light set:</b> ${lightSet(curList,k)}</li></ul>${lw?`<p class="last">Last warm-up (${esc(fmtShort(lw.key))}): ${esc(lw.t)}</p>`:''}${walkFields('w',wm,wi,wd,'8')}</section>`;
     if(!sameList(curList,W[wk].items))h+=`<p class="last" style="margin:6px 2px">${wk==='X'?'':`Changed from the original ${esc(W[wk].name)}. `}<button type="button" class="link-in" data-reset>${wk==='X'?'Clear all':'Use the original'}</button></p>`;
     if(!curList.length)h+=`<p class="empty" style="padding:16px 10px">Pick exercises below to build your workout.</p>`;
     h+=curList.map((it,idx)=>{
@@ -363,8 +366,10 @@ function viewToday(){
     h+=`<section class="card cardio"><h3>Didn’t go today</h3><p>That’s fine: one missed day changes nothing. Pick up with your next planned workout. If you can, take a short walk today.</p><p>Press Save to mark this day as skipped.</p></section>`;
   }else{
     const c=W[code]?'C':(code||'C');
-    const mv=dr&&'min'in dr?dr.min:(saved?.kind==='cardio'?saved.min:'');
-    h+=`<section class="card cardio"><h3>${esc(LABEL[c])}</h3><p>${esc(DESC[c])}</p>${c==='T'?`<button type="button" class="ghost" data-view="tests">Open Tests</button><p></p>`:''}<label class="row">Minutes of cardio <input id="cmin" type="number" inputmode="numeric" min="0" value="${esc(mv??'')}" placeholder="${c==='R'?'0':'35'}"></label></section>`;
+    const sc=saved?.kind==='cardio'?saved:{};
+    const mv=dr&&'min'in dr?dr.min:sc.min,iv=dr&&'inc'in dr?dr.inc:sc.inc,dv=dr&&'dist'in dr?dr.dist:sc.dist;
+    const lc=lastWalk(k,s=>s.kind==='cardio'&&s.code===c&&[s.min,s.inc,s.dist]);
+    h+=`<section class="card cardio"><h3>${esc(LABEL[c])}</h3><p>${esc(DESC[c])}</p>${c==='T'?`<button type="button" class="ghost" data-view="tests">Open Tests</button><p></p>`:''}${lc?`<p class="last">Last time (${esc(fmtShort(lc.key))}): ${esc(lc.t)}</p>`:''}${walkFields('c',mv,iv,dv,c==='R'?'0':'35',1)}</section>`;
   }
   return h;
 }
@@ -385,15 +390,26 @@ function viewCalendar(){
   }
   return h+`<p class="legend">A, B: full body · U1, U2: upper · L1, L2: lower · ✓ saved · ✗ skipped · red ring: today. Tap a day to log it.</p>`;
 }
+const DU=()=>U()==='kg'?'km':'mi';
+const walkText=(m,i,d)=>[m!=null&&m+' min',d!=null&&d+' '+DU(),i!=null&&i+'% incline'].filter(Boolean).join(' · ');
+/* three boxes: minutes, incline, distance */
+function walkFields(pre,m,i,d,mph,long){
+  const f=(id,lbl,v,ph,mode)=>`<label>${lbl}<input id="${pre}${id}" type="number" inputmode="${mode}" min="0" step="any" value="${esc(v??'')}" placeholder="${ph}"></label>`;
+  return`<div class="trio">${f('min','Minutes',m,mph,'numeric')}${f('inc','Incline %',i,'5','decimal')}${f('dist','Distance '+DU(),d,long?(DU()==='km'?'3':'1.8'):(DU()==='km'?'0.6':'0.4'),'decimal')}</div>`;
+}
+function lastWalk(k,pick){
+  for(const s of sessions()){if(s.key>=k)continue;const v=pick(s);if(v&&[v[0],v[1],v[2]].some(x=>x!=null))return{key:s.key,t:walkText(...v)}}
+  return null;
+}
 function exIds(s){
   const order=(Array.isArray(s.list)?s.list:W[s.w]?.items||[]).map(x=>x[0]);
   return[...new Set([...order,...Object.keys(s.ex||{})])].filter(id=>EX[id]&&hasReps(s.ex?.[id]));
 }
 function sessionText(s){
   if(s.kind==='skip')return`${fmtDay(s.key)} · Didn’t go`;
-  if(s.kind==='cardio')return`${fmtDay(s.key)} · ${LABEL[s.code]||'Cardio'}${s.min!=null?': '+s.min+' min':''}`;
+  if(s.kind==='cardio'){const t=walkText(s.min,s.inc,s.dist);return`${fmtDay(s.key)} · ${LABEL[s.code]||'Cardio'}${t?': '+t:''}`}
   const ids=exIds(s);
-  return`${fmtDay(s.key)} · ${W[s.w]?.name||s.w}\n`+(s.warm!=null?`  Warm-up walk: ${s.warm} min\n`:'')+ids.map(id=>`  ${EX[id].n}: ${fmtSets(EX[id],s.ex[id])}`).join('\n');
+  return`${fmtDay(s.key)} · ${W[s.w]?.name||s.w}\n`+(walkText(s.warm,s.warmInc,s.warmDist)?`  Warm-up walk: ${walkText(s.warm,s.warmInc,s.warmDist)}\n`:'')+ids.map(id=>`  ${EX[id].n}: ${fmtSets(EX[id],s.ex[id])}`).join('\n');
 }
 function viewHistory(){
   const list=sessions().filter(s=>isDone(s.key)||s.kind==='skip');
@@ -401,9 +417,9 @@ function viewHistory(){
   let h=`<div class="row" style="justify-content:space-between;margin-top:14px"><h2 style="margin:0">${list.filter(s=>s.kind!=='skip').length} sessions</h2><button type="button" class="ghost" id="copy">Copy log</button></div><div id="copyout"></div>`;
   return h+list.map(s=>{
     if(s.kind==='skip')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · Didn’t go</h3><p class="last">Planned: ${esc(W[PLAN[s.key]]?.name||LABEL[PLAN[s.key]]||'nothing')}</p></section>`;
-    if(s.kind==='cardio')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(LABEL[s.code]||'Cardio')}</h3><p class="last">${s.min!=null?esc(s.min)+' min':'Done'}</p></section>`;
+    if(s.kind==='cardio')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(LABEL[s.code]||'Cardio')}</h3><p class="last">${esc(walkText(s.min,s.inc,s.dist)||'Done')}</p></section>`;
     const ids=exIds(s);
-    return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(W[s.w]?.name||s.w)}</h3><ul>${s.warm!=null?`<li><span>Warm-up walk</span><span>${esc(s.warm)} min</span></li>`:''}${ids.map(id=>`<li><span>${esc(EX[id].n)}</span><span>${esc(fmtSets(EX[id],s.ex[id]))}</span></li>`).join('')}</ul></section>`;
+    return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(W[s.w]?.name||s.w)}</h3><ul>${walkText(s.warm,s.warmInc,s.warmDist)?`<li><span>Warm-up walk</span><span>${esc(walkText(s.warm,s.warmInc,s.warmDist))}</span></li>`:''}${ids.map(id=>`<li><span>${esc(EX[id].n)}</span><span>${esc(fmtSets(EX[id],s.ex[id]))}</span></li>`).join('')}</ul></section>`;
   }).join('');
 }
 function viewTests(){
@@ -468,9 +484,9 @@ function save(){
     }else if(wsel?.value){
       const ex=collect();
       if(!Object.values(ex).some(hasReps)){$('#st').textContent='Type your reps first';return}
-      obj={key,kind:'lift',w:wsel.value,list:curList,ex,warm:num($('#wmin')?.value),savedAt:Date.now()};
+      obj={key,kind:'lift',w:wsel.value,list:curList,ex,warm:num($('#wmin')?.value),warmInc:num($('#winc')?.value),warmDist:num($('#wdist')?.value),savedAt:Date.now()};
     }else{
-      obj={key,kind:'cardio',code:W[PLAN[key]]?'C':(PLAN[key]||'C'),min:num($('#cmin')?.value),savedAt:Date.now()};
+      obj={key,kind:'cardio',code:W[PLAN[key]]?'C':(PLAN[key]||'C'),min:num($('#cmin')?.value),inc:num($('#cinc')?.value),dist:num($('#cdist')?.value),savedAt:Date.now()};
     }
   }
   const prev=store[key];store[key]=obj;
@@ -494,14 +510,14 @@ function savePlan(){
 
 function liftDraft(list){
   const prev=drafts[sel]?.w===$('#wsel').value?drafts[sel].ex||{}:{};
-  drafts[sel]={w:$('#wsel').value,list:list||curList,ex:{...prev,...collect()},warm:$('#wmin')?.value??''};keepDrafts();
+  drafts[sel]={w:$('#wsel').value,list:list||curList,ex:{...prev,...collect()},warm:$('#wmin')?.value??'',warmInc:$('#winc')?.value??'',warmDist:$('#wdist')?.value??''};keepDrafts();
 }
 function setList(list){liftDraft(list);render()}
 $('#view').addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.rt){drafts.tests=drafts.tests||{};const v=drafts.tests[t.dataset.rt]=drafts.tests[t.dataset.rt]||[];v[+t.dataset.i]=t.value}
-  else if(t.dataset.ex||t.id==='wmin'){liftDraft()}
-  else if(t.id==='cmin'){drafts[sel]={w:'',min:t.value}}
+  else if(t.dataset.ex||/^w(min|inc|dist)$/.test(t.id)){liftDraft()}
+  else if(/^c(min|inc|dist)$/.test(t.id)){drafts[sel]={w:'',min:$('#cmin').value,inc:$('#cinc').value,dist:$('#cdist').value}}
   else return;
   keepDrafts();$('#st').textContent='Not saved yet';$('#save').textContent='Save';
 });
