@@ -77,6 +77,8 @@ select{flex:1;padding:0 10px}
 .set.solo{grid-template-columns:3.2em minmax(0,1fr) auto}
 .cardio h3{font-size:28px;margin-bottom:4px}
 .cardio p{margin:0 0 12px;color:var(--mute)}
+.chg{margin-top:10px;font-size:14px}.chg summary{color:var(--blue);font-weight:600;cursor:pointer;padding:6px 0;width:max-content}.chg .row{margin-top:6px}.chg select{min-width:0}
+.link-in{background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-decoration:underline}
 .warm{border-left:5px solid var(--red)}.warm h3{font-size:24px}
 .steps{margin:8px 0 12px;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
 .row{display:flex;gap:10px;align-items:center}
@@ -158,38 +160,61 @@ const isKey=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k);
 
 /* exercise: name, type (w weight, u machine units, a assisted, t time, bw bodyweight), step and start in lb, each = per dumbbell */
 const EX={
-legpress:{n:'Leg press',t:'w',step:10,start:80},
-inclinepress:{n:'Incline chest press',t:'w',step:10,start:50},
-latpull:{n:'Lat pulldown',t:'w',step:15,start:80},
-legcurl:{n:'Seated leg curl',t:'w',step:15,start:70},
-shpress:{n:'Shoulder press (machine)',t:'u',step:1,start:3},
-latraise:{n:'Dumbbell lateral raise',t:'w',step:5,start:10,each:1},
-plank:{n:'Plank',t:'t'},
-assistpu:{n:'Assisted pull-up',t:'a',step:5,start:50},
-goblet:{n:'Goblet squat',t:'w',step:5,start:25},
-cablerow:{n:'Seated cable row',t:'w',step:15,start:75},
-dbbench:{n:'Dumbbell bench press',t:'w',step:5,start:20,each:1},
-rdl:{n:'Dumbbell Romanian deadlift',t:'w',step:5,start:15,each:1},
-pushdown:{n:'Rope triceps pushdown',t:'w',step:15,start:30},
-curl:{n:'Dumbbell curl',t:'w',step:5,start:15,each:1},
-deadbug:{n:'Dead bug',t:'bw'},
-dbshpress:{n:'Seated dumbbell shoulder press',t:'w',step:5,start:15,each:1},
-csrow:{n:'Chest-supported row',t:'w',step:5,start:20,each:1},
-lunge:{n:'Reverse lunge',t:'bw'},
-calfstand:{n:'Standing calf raise',t:'w',step:10},
-cablecrunch:{n:'Cable crunch',t:'w',step:10},
-inclinedb:{n:'Incline dumbbell press',t:'w',step:5,start:20,each:1},
-dbrow:{n:'One-arm dumbbell row',t:'w',step:5,start:25},
-fly:{n:'Pec deck or cable fly',t:'w',step:10},
-facepull:{n:'Face pull',t:'w',step:10},
-inclinecurl:{n:'Incline dumbbell curl',t:'w',step:5,start:15,each:1},
-ohext:{n:'Overhead cable triceps extension',t:'w',step:10},
-hipthrust:{n:'Hip thrust',t:'w',step:10},
-bss:{n:'Bulgarian split squat',t:'bw'},
-legext:{n:'Leg extension',t:'w',step:10},
-calfseat:{n:'Seated calf raise',t:'w',step:10},
-kneeraise:{n:'Hanging knee raise',t:'bw'}
+legpress:{g:'L',n:'Leg press',t:'w',step:10,start:80},
+inclinepress:{g:'C',n:'Incline chest press',t:'w',step:10,start:50},
+latpull:{g:'B',n:'Lat pulldown',t:'w',step:15,start:80},
+legcurl:{g:'L',n:'Seated leg curl',t:'w',step:15,start:70},
+shpress:{g:'S',n:'Shoulder press (machine)',t:'u',step:1,start:3},
+latraise:{g:'S',n:'Dumbbell lateral raise',t:'w',step:5,start:10,each:1},
+plank:{g:'X',n:'Plank',t:'t'},
+assistpu:{g:'B',n:'Assisted pull-up',t:'a',step:5,start:50},
+goblet:{g:'L',n:'Goblet squat',t:'w',step:5,start:25},
+cablerow:{g:'B',n:'Seated cable row',t:'w',step:15,start:75},
+dbbench:{g:'C',n:'Dumbbell bench press',t:'w',step:5,start:20,each:1},
+rdl:{g:'L',n:'Dumbbell Romanian deadlift',t:'w',step:5,start:15,each:1},
+pushdown:{g:'A',n:'Rope triceps pushdown',t:'w',step:15,start:30},
+curl:{g:'A',n:'Dumbbell curl',t:'w',step:5,start:15,each:1},
+deadbug:{g:'X',n:'Dead bug',t:'bw'},
+dbshpress:{g:'S',n:'Seated dumbbell shoulder press',t:'w',step:5,start:15,each:1},
+csrow:{g:'B',n:'Chest-supported row',t:'w',step:5,start:20,each:1},
+lunge:{g:'L',n:'Reverse lunge',t:'bw'},
+calfstand:{g:'L',n:'Standing calf raise',t:'w',step:10},
+cablecrunch:{g:'X',n:'Cable crunch',t:'w',step:10},
+inclinedb:{g:'C',n:'Incline dumbbell press',t:'w',step:5,start:20,each:1},
+dbrow:{g:'B',n:'One-arm dumbbell row',t:'w',step:5,start:25},
+fly:{g:'C',n:'Pec deck or cable fly',t:'w',step:10},
+facepull:{g:'S',n:'Face pull',t:'w',step:10},
+inclinecurl:{g:'A',n:'Incline dumbbell curl',t:'w',step:5,start:15,each:1},
+ohext:{g:'A',n:'Overhead cable triceps extension',t:'w',step:10},
+hipthrust:{g:'L',n:'Hip thrust',t:'w',step:10},
+bss:{g:'L',n:'Bulgarian split squat',t:'bw'},
+legext:{g:'L',n:'Leg extension',t:'w',step:10},
+calfseat:{g:'L',n:'Seated calf raise',t:'w',step:10},
+kneeraise:{g:'X',n:'Hanging knee raise',t:'bw'},
+bbsquat:{g:'L',n:'Barbell back squat',t:'w',step:10,start:65},
+smithsquat:{g:'L',n:'Smith machine squat',t:'w',step:10,start:40},
+deadlift:{g:'L',n:'Barbell deadlift',t:'w',step:10,start:95},
+stepup:{g:'L',n:'Dumbbell step-up',t:'w',step:5,start:10,each:1},
+abductor:{g:'L',n:'Hip abduction machine',t:'w',step:10,start:60},
+adductor:{g:'L',n:'Hip adduction machine',t:'w',step:10,start:60},
+chestpress:{g:'C',n:'Chest press (machine)',t:'w',step:10,start:50},
+bbbench:{g:'C',n:'Barbell bench press',t:'w',step:10,start:65},
+pushup:{g:'C',n:'Push-up',t:'bw'},
+assistdip:{g:'C',n:'Assisted dip',t:'a',step:5,start:50},
+pullup:{g:'B',n:'Pull-up',t:'bw'},
+shrug:{g:'B',n:'Dumbbell shrug',t:'w',step:5,start:30,each:1},
+backext:{g:'B',n:'Back extension',t:'bw'},
+cablelat:{g:'S',n:'Cable lateral raise',t:'w',step:5,start:10},
+reardelt:{g:'S',n:'Rear delt fly (machine)',t:'w',step:10,start:40},
+hammercurl:{g:'A',n:'Hammer curl',t:'w',step:5,start:15,each:1},
+cablecurl:{g:'A',n:'Cable curl',t:'w',step:10,start:30},
+skull:{g:'A',n:'Dumbbell skull crusher',t:'w',step:5,start:10,each:1},
+sideplank:{g:'X',n:'Side plank (each side)',t:'t'},
+crunch:{g:'X',n:'Crunch',t:'bw'}
 };
+const GROUPS={L:'Legs',C:'Chest',B:'Back',S:'Shoulders',A:'Arms',X:'Core'};
+/* the target a newly added or swapped-in exercise gets */
+const newItem=(id,sets)=>{const t=EX[id].t;return t==='t'?[id,sets||2,'30–60 s',30]:t==='bw'?[id,sets||3,'10–15',15]:[id,sets||3,'10–12',12]};
 const STACK='This machine jumps in big steps: get 15 reps on every set before moving up.';
 /* workout items: [exercise, sets, reps label, top rep, tip] */
 const W={
@@ -198,6 +223,7 @@ B:{name:'Workout B',items:[['assistpu',3,'8–12',12,'The weight helps you: less
 U1:{name:'Upper 1',items:[['dbbench',3,'8–10',10],['latpull',3,'8–12',12],['dbshpress',3,'8–10',10],['csrow',3,'10–12',12],['latraise',3,'12–15',15],['curl',2,'10–12',12],['pushdown',2,'12–15',15,STACK]]},
 L1:{name:'Lower 1',items:[['goblet',3,'8–10',10],['rdl',3,'8–10',10],['lunge',2,'10 per leg',10],['legcurl',3,'10–12',12],['calfstand',3,'12–15',15],['cablecrunch',3,'12–15',15]]},
 U2:{name:'Upper 2',items:[['inclinedb',3,'10–12',12],['assistpu',3,'8–12',12],['dbrow',3,'10 per side',10],['fly',2,'12–15',15],['facepull',3,'15',15],['latraise',3,'15',15],['inclinecurl',2,'12',12],['ohext',2,'12',12]]},
+X:{name:'Custom workout',items:[]},
 L2:{name:'Lower 2',items:[['legpress',3,'10–12',12],['hipthrust',3,'10',10],['bss',2,'8–10 per leg',10],['legext',2,'12–15',15],['legcurl',2,'12–15',15],['calfseat',3,'15',15],['kneeraise',3,'10',10]]}
 };
 const LABEL={W:'Walk 30–40 min',C:'Cardio 30–40 min',I:'Intervals',R:'Rest',T:'Fitness test'};
@@ -277,8 +303,26 @@ function stats(){
   $('#sub').textContent=TODAY<FIRST?'Your plan starts '+fmtDay(FIRST):TODAY>LAST?'Your plan ended '+fmtShort(LAST):fmtDay(TODAY,1)+' · plan ends '+fmtShort(LAST);
 }
 
-function lightSet(wk,k){
-  const it=W[wk].items[0],id=it[0],d=EX[id],w=suggest(id,it,k).w;
+/* the exercises for a workout: last time's version of it if you changed it, else the original */
+const sameList=(a,b)=>JSON.stringify((a||[]).map(x=>x.slice(0,4)))===JSON.stringify((b||[]).map(x=>x.slice(0,4)));
+function defaultList(wk,k){
+  for(const s of sessions())if(s.kind==='lift'&&s.w===wk&&s.key<k&&Array.isArray(s.list))return s.list.filter(x=>EX[x[0]]);
+  return W[wk].items;
+}
+function listFor(wk,k){
+  const dr=drafts[k],saved=store[k];
+  if(dr?.w===wk&&Array.isArray(dr.list))return dr.list.filter(x=>EX[x[0]]);
+  if(saved?.kind==='lift'&&saved.w===wk&&Array.isArray(saved.list))return saved.list.filter(x=>EX[x[0]]);
+  return defaultList(wk,k);
+}
+let curList=[];
+function exOptions(list,first,cur){
+  const used=new Set(list.map(x=>x[0]));
+  return`<option value="">${esc(first)}</option>`+Object.entries(GROUPS).map(([g,gn])=>`<optgroup label="${gn}">${Object.entries(EX).filter(([,d])=>d.g===g).sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([id,d])=>`<option value="${id}"${used.has(id)&&id!==cur?' disabled':''}>${esc(d.n)}</option>`).join('')}</optgroup>`).join('');
+}
+function lightSet(list,k){
+  if(!list.length)return'1 easy set of 10 of your first exercise, at about half the weight, before your real sets.';
+  const it=list[0],id=it[0],d=EX[id],w=suggest(id,it,k).w;
   if(d.t==='a')return`1 easy set of 10 ${esc(d.n.toLowerCase())}s${w!=null?` with about ${w+(U()==='kg'?10:20)} ${U()} help`:''}, before your real sets.`;
   if(w==null||d.t==='t'||d.t==='bw')return`1 easy set of 10 ${esc(d.n.toLowerCase())}, before your real sets.`;
   const s=stepOf(d),lw=Math.max(s,Math.round(w/2/s)*s);
@@ -291,11 +335,14 @@ function viewToday(){
   if(k!==TODAY&&TODAY>=FIRST&&TODAY<=LAST)h+=`<button type="button" class="link" data-today>Back to today</button>`;
   if(TODAY<FIRST&&k===FIRST)h+=`<p class="note">Your plan starts ${esc(fmtDay(FIRST,1))}. You can look ahead with the arrows.</p>`;
   if(NOTES[k])h+=`<p class="note">${esc(NOTES[k])}</p>`;
-  h+=`<label class="pick">Log <select id="wsel"><option value="">${esc(code&&!W[code]?LABEL[code]:'Cardio or rest')}</option>${Object.keys(W).map(c=>`<option value="${c}"${c===wk?' selected':''}>${esc(W[c].name)}</option>`).join('')}</select></label>`;
+  h+=`<label class="pick">Log <select id="wsel"><option value="">${esc(code&&!W[code]?LABEL[code]:'Cardio or rest')}</option>${Object.keys(W).filter(c=>c!=='X').concat('X').map(c=>`<option value="${c}"${c===wk?' selected':''}>${esc(c==='X'?'Custom: pick your own':W[c].name)}</option>`).join('')}</select></label>`;
   if(wk){
+    curList=listFor(wk,k);
     const wm=dr&&'warm'in dr?dr.warm:(saved?.kind==='lift'?saved.warm:'');
-    h+=`<section class="card cardio warm"><div class="exh"><h3>Warm-up</h3><span class="tgt">10 min</span></div><ul class="steps"><li><b>Walk 5–8 min</b> on the treadmill, brisk with a little incline, until you’re warm.</li><li><b>Loosen up 2 min:</b> 10 arm circles, 10 leg swings per leg, 10 bodyweight squats.</li><li><b>Light set:</b> ${lightSet(wk,k)}</li></ul><label class="row">Minutes walked <input id="wmin" type="number" inputmode="numeric" min="0" value="${esc(wm??'')}" placeholder="8"></label></section>`;
-    h+=W[wk].items.map(it=>{
+    h+=`<section class="card cardio warm"><div class="exh"><h3>Warm-up</h3><span class="tgt">10 min</span></div><ul class="steps"><li><b>Walk 5–8 min</b> on the treadmill, brisk with a little incline, until you’re warm.</li><li><b>Loosen up 2 min:</b> 10 arm circles, 10 leg swings per leg, 10 bodyweight squats.</li><li><b>Light set:</b> ${lightSet(curList,k)}</li></ul><label class="row">Minutes walked <input id="wmin" type="number" inputmode="numeric" min="0" value="${esc(wm??'')}" placeholder="8"></label></section>`;
+    if(!sameList(curList,W[wk].items))h+=`<p class="last" style="margin:6px 2px">${wk==='X'?'':`Changed from the original ${esc(W[wk].name)}. `}<button type="button" class="link-in" data-reset>${wk==='X'?'Clear all':'Use the original'}</button></p>`;
+    if(!curList.length)h+=`<p class="empty" style="padding:16px 10px">Pick exercises below to build your workout.</p>`;
+    h+=curList.map((it,idx)=>{
       const[id,sets,reps,,tip]=it,d=EX[id],sg=suggest(id,it,k);
       const vals=dr?.w===wk&&dr.ex?.[id]?dr.ex[id]:(saved?.kind==='lift'&&saved.w===wk&&saved.ex?.[id]?saved.ex[id]:null);
       let info=sg.L?`Last (${esc(fmtShort(sg.L.key))}): ${esc(fmtSets(d,sg.L.sets))}`:(startOf(d)!=null?`Suggested start: ${startOf(d)} ${unit(d)}. Go lighter if it feels heavy.`:(d.t==='bw'?'Bodyweight':d.t==='t'?'Hold with a straight body':'New: start light. The last 2–3 reps should be hard.'));
@@ -308,8 +355,9 @@ function viewToday(){
         rows+=solo?`<div class="set solo"><span class="lbl">Set ${s+1}</span><input type="number" inputmode="numeric" min="0" data-ex="${id}" data-s="${s}" data-f="1" value="${esc(rv)}" placeholder="${d.t==='t'?'sec':'reps'}" aria-label="${esc(d.n)} set ${s+1} ${d.t==='t'?'seconds':'reps'}"><span class="u">${d.t==='t'?'s':'reps'}</span></div>`
         :`<div class="set"><span class="lbl">Set ${s+1}</span><input type="number" inputmode="decimal" min="0" step="any" data-ex="${id}" data-s="${s}" data-f="0" value="${esc(wv)}" aria-label="${esc(d.n)} set ${s+1} weight"><span class="u">${unit(d)}</span><span class="u">×</span><input type="number" inputmode="numeric" min="0" data-ex="${id}" data-s="${s}" data-f="1" value="${esc(rv)}" placeholder="${esc(it[3])}" aria-label="${esc(d.n)} set ${s+1} reps"><span class="u">reps</span></div>`;
       }
-      return`<section class="card"><div class="exh"><h3>${esc(d.n)}</h3><span class="tgt">${sets} × ${esc(reps)}</span></div><p class="last">${info}</p>${tip?`<p class="tip">${esc(tip)}</p>`:''}${rows}</section>`;
+      return`<section class="card"><div class="exh"><h3>${esc(d.n)}</h3><span class="tgt">${sets} × ${esc(reps)}</span></div><p class="last">${info}</p>${tip?`<p class="tip">${esc(tip)}</p>`:''}${rows}<details class="chg"><summary>Swap or remove</summary><div class="row"><select data-swap="${idx}" aria-label="Swap ${esc(d.n)} for">${exOptions(curList,'Swap for…',id)}</select><button type="button" class="ghost danger" data-rm="${idx}">Remove</button></div></details></section>`;
     }).join('');
+    h+=`<section class="card"><label class="pick" style="margin:0">Add <select id="addex">${exOptions(curList,'Add an exercise…')}</select></label></section>`;
   }else{
     const c=W[code]?'C':(code||'C');
     const mv=dr&&'min'in dr?dr.min:(saved?.kind==='cardio'?saved.min:'');
@@ -332,9 +380,13 @@ function viewCalendar(){
   }
   return h+`<p class="legend">A, B: full body · U1, U2: upper · L1, L2: lower · ✓ saved · red ring: today. Tap a day to log it.</p>`;
 }
+function exIds(s){
+  const order=(Array.isArray(s.list)?s.list:W[s.w]?.items||[]).map(x=>x[0]);
+  return[...new Set([...order,...Object.keys(s.ex||{})])].filter(id=>EX[id]&&hasReps(s.ex?.[id]));
+}
 function sessionText(s){
   if(s.kind==='cardio')return`${fmtDay(s.key)} · ${LABEL[s.code]||'Cardio'}${s.min!=null?': '+s.min+' min':''}`;
-  const ids=(W[s.w]?.items||[]).map(x=>x[0]).filter(id=>hasReps(s.ex?.[id]));
+  const ids=exIds(s);
   return`${fmtDay(s.key)} · ${W[s.w]?.name||s.w}\n`+(s.warm!=null?`  Warm-up walk: ${s.warm} min\n`:'')+ids.map(id=>`  ${EX[id].n}: ${fmtSets(EX[id],s.ex[id])}`).join('\n');
 }
 function viewHistory(){
@@ -343,7 +395,7 @@ function viewHistory(){
   let h=`<div class="row" style="justify-content:space-between;margin-top:14px"><h2 style="margin:0">${list.length} sessions</h2><button type="button" class="ghost" id="copy">Copy log</button></div><div id="copyout"></div>`;
   return h+list.map(s=>{
     if(s.kind==='cardio')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(LABEL[s.code]||'Cardio')}</h3><p class="last">${s.min!=null?esc(s.min)+' min':'Done'}</p></section>`;
-    const ids=(W[s.w]?.items||[]).map(x=>x[0]).filter(id=>hasReps(s.ex?.[id]));
+    const ids=exIds(s);
     return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(W[s.w]?.name||s.w)}</h3><ul>${s.warm!=null?`<li><span>Warm-up walk</span><span>${esc(s.warm)} min</span></li>`:''}${ids.map(id=>`<li><span>${esc(EX[id].n)}</span><span>${esc(fmtSets(EX[id],s.ex[id]))}</span></li>`).join('')}</ul></section>`;
   }).join('');
 }
@@ -407,7 +459,7 @@ function save(){
     if(wsel?.value){
       const ex=collect();
       if(!Object.values(ex).some(hasReps)){$('#st').textContent='Type your reps first';return}
-      obj={key,kind:'lift',w:wsel.value,ex,warm:num($('#wmin')?.value),savedAt:Date.now()};
+      obj={key,kind:'lift',w:wsel.value,list:curList,ex,warm:num($('#wmin')?.value),savedAt:Date.now()};
     }else{
       obj={key,kind:'cardio',code:W[PLAN[key]]?'C':(PLAN[key]||'C'),min:num($('#cmin')?.value),savedAt:Date.now()};
     }
@@ -431,10 +483,15 @@ function savePlan(){
   if(was)go('today');else{render();$('#cmsg').textContent='Plan saved.'}
 }
 
+function liftDraft(list){
+  const prev=drafts[sel]?.w===$('#wsel').value?drafts[sel].ex||{}:{};
+  drafts[sel]={w:$('#wsel').value,list:list||curList,ex:{...prev,...collect()},warm:$('#wmin')?.value??''};keepDrafts();
+}
+function setList(list){liftDraft(list);render()}
 $('#view').addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.rt){drafts.tests=drafts.tests||{};const v=drafts.tests[t.dataset.rt]=drafts.tests[t.dataset.rt]||[];v[+t.dataset.i]=t.value}
-  else if(t.dataset.ex||t.id==='wmin'){drafts[sel]={w:$('#wsel').value,ex:collect(),warm:$('#wmin')?.value??''}}
+  else if(t.dataset.ex||t.id==='wmin'){liftDraft()}
   else if(t.id==='cmin'){drafts[sel]={w:'',min:t.value}}
   else return;
   keepDrafts();$('#st').textContent='Not saved yet';$('#save').textContent='Save';
@@ -442,6 +499,8 @@ $('#view').addEventListener('input',e=>{
 $('#view').addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='wsel'){drafts[sel]=t.value?{w:t.value}:{w:''};keepDrafts();render()}
+  else if(t.dataset.swap&&t.value){const i=+t.dataset.swap,old=curList[i];const nl=curList.slice();const keep=EX[old[0]].t!=='t'&&EX[old[0]].t!=='bw'&&EX[t.value].t!=='t'&&EX[t.value].t!=='bw';nl[i]=keep?[t.value,old[1],old[2],old[3]]:newItem(t.value,old[1]);setList(nl)}
+  else if(t.id==='addex'&&t.value){setList(curList.concat([newItem(t.value)]))}
   else if(t.id==='cp'){$('#cpd').textContent=PROGRAMS[t.value].d;$('#swrow').hidden=t.value!=='mix'}
   else if(t.id==='imp'&&t.files[0]){
     t.files[0].text().then(txt=>{
@@ -458,6 +517,8 @@ $('#view').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){const k=addDays(sel,+b.dataset.go);if(k>=FIRST&&k<=LAST){sel=k;render()}}
   else if('today'in b.dataset){sel=TODAY;render()}
+  else if(b.dataset.rm){const i=+b.dataset.rm;setList(curList.filter((x,j)=>j!==i))}
+  else if('reset'in b.dataset){setList(W[$('#wsel').value].items)}
   else if(b.dataset.k){sel=b.dataset.k;go('today')}
   else if(b.dataset.view){go(b.dataset.view)}
   else if(b.id==='csave'){savePlan()}
