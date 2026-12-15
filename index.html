@@ -149,8 +149,7 @@ h2{font-size:28px;margin:18px 0 4px}
 <nav><div class="wrap">
   <button type="button" data-tab="today">Today</button>
   <button type="button" data-tab="log">Log</button>
-  <button type="button" data-tab="tests">Tests</button>
-  <button type="button" data-tab="convert">Convert</button>
+  <button type="button" data-tab="tools">Tools</button>
   <button type="button" data-tab="plan">Plan</button>
 </div></nav>
 <main><div class="wrap">
@@ -476,7 +475,12 @@ function sessionText(s){
   const ids=exIds(s);
   return`${fmtDay(s.key)} · ${W[s.w]?.name||s.w}\n`+(walkText(s.warm,s.warmInc,s.warmDist)?`  Warm-up walk: ${walkText(s.warm,s.warmInc,s.warmDist)}\n`:'')+ids.map(id=>`  ${EX[id].n}: ${fmtSets(EX[id],s.ex[id])}`).join('\n');
 }
-let logSub='cal';
+let logSub='cal',toolSub='tests';
+const onTests=()=>view==='tools'&&toolSub==='tests';
+function viewTools(){
+  const b=(v,t)=>`<button type="button" role="tab" data-tsub="${v}" aria-selected="${toolSub===v}">${t}</button>`;
+  return`<div class="seg" role="tablist" aria-label="Tools">${b('tests','Fitness tests')}${b('convert','Convert units')}</div>`+(toolSub==='convert'?viewConvert():viewTests());
+}
 function viewLog(){
   const b=(v,t)=>`<button type="button" role="tab" data-sub="${v}" aria-selected="${logSub===v}">${t}</button>`;
   return`<div class="seg" role="tablist" aria-label="Log view">${b('cal','Calendar')}${b('list','List')}</div>`+(logSub==='list'?viewHistory():viewCalendar());
@@ -571,12 +575,12 @@ function viewPlan(){
 function render(){
   if(document.activeElement?.tagName==='INPUT'&&document.activeElement.closest('#view')&&mode!=='connecting'){pending=true;return}
   pending=false;
-  if(!cfg&&mode!=='connecting'&&view!=='convert')view='plan';
+  if(!cfg&&mode!=='connecting'&&!(view==='tools'&&toolSub==='convert'))view='plan';
   stats();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===view?'page':'false'));
-  $('#view').innerHTML=mode==='connecting'?'':view==='log'?viewLog():view==='tests'?viewTests():view==='plan'?viewPlan():view==='convert'?viewConvert():viewToday();
-  const bar=$('#savebar');bar.hidden=!(view==='today'||view==='tests')||!cfg;
-  const saved=view==='tests'?store.tests:store[sel],dirty=view==='tests'?!!drafts.tests:!!drafts[sel];
+  $('#view').innerHTML=mode==='connecting'?'':view==='log'?viewLog():view==='tools'?viewTools():view==='plan'?viewPlan():viewToday();
+  const bar=$('#savebar');bar.hidden=!(view==='today'||onTests())||!cfg;
+  const saved=onTests()?store.tests:store[sel],dirty=onTests()?!!drafts.tests:!!drafts[sel];
   $('#st').textContent=dirty?'Not saved yet':saved?.savedAt?'Saved '+new Date(saved.savedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not saved yet';
   $('#save').textContent=saved&&!dirty?'Update':'Save';$('#save').disabled=busy;
   $('#banner').hidden=mode!=='connecting';
@@ -593,7 +597,7 @@ function persist(){localStorage.setItem('gymlog.local',JSON.stringify(store))}
 function save(){
   if(busy)return;
   let key,obj;
-  if(view==='tests'){
+  if(onTests()){
     const v=JSON.parse(JSON.stringify(inUnits(store.tests)?.v||{}));
     document.querySelectorAll('#view input[data-rt]').forEach(i=>{const id=i.dataset.rt;v[id]=v[id]||[];v[id][+i.dataset.i]=num(i.value)});
     key='tests';obj={key,kind:'tests',v,bu:BU(),du:DU(),savedAt:Date.now()};
@@ -674,6 +678,7 @@ $('#view').addEventListener('click',e=>{
   else if(b.dataset.k){sel=b.dataset.k;go('today')}
   else if(b.dataset.view){go(b.dataset.view)}
   else if(b.dataset.sub){logSub=b.dataset.sub;render()}
+  else if(b.dataset.tsub){toolSub=b.dataset.tsub;render()}
   else if(b.id==='csave'){savePlan()}
   else if(b.id==='exp'){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'gymlog',v:2,store},null,1)],{type:'application/json'}));
@@ -692,8 +697,13 @@ $('#view').addEventListener('click',e=>{
 });
 $('#save').addEventListener('click',save);
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
-function go(v){if(v==='calendar'||v==='history'){logSub=v==='history'?'list':'cal';v='log'}view=v;if(location.hash!=='#'+v)location.hash=v;render();window.scrollTo(0,0)}
-function fromHash(){const h=location.hash.slice(1)||new URLSearchParams(location.search).get('page')||'';if(h==='calendar'||h==='history'){logSub=h==='history'?'list':'cal';view='log'}else view=['today','log','tests','convert','plan'].includes(h)?h:'today';render()}
+function route(v){
+  if(v==='calendar'||v==='history'){logSub=v==='history'?'list':'cal';return'log'}
+  if(v==='tests'||v==='convert'){toolSub=v;return'tools'}
+  return['today','log','tools','plan'].includes(v)?v:'today';
+}
+function go(v){v=route(v);view=v;if(location.hash!=='#'+v)location.hash=v;render();window.scrollTo(0,0)}
+function fromHash(){const h=location.hash.slice(1)||new URLSearchParams(location.search).get('page')||'';view=route(h);render()}
 addEventListener('hashchange',fromHash);
 
 function load(){
