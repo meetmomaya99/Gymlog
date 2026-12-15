@@ -9,6 +9,7 @@ A lightweight, offline-first Progressive Web App (PWA) for planning your gym wee
 ## Features
 
 - **Your own plan** — pick start and end dates, a program, and pounds or kilograms
+- **Your week** — choose which day your training week starts and which day is your rest day
 - **4 programs** — full body then upper/lower, full body 3 days, full body 2 days, upper/lower 4 days
 - **Daily workout** — sets, rep targets, and tips for every exercise
 - **Pick your exercises** — swap, remove, or add any of 50+ exercises; the workout remembers your changes next time
