@@ -3,7 +3,7 @@
 // Update CACHE_VERSION whenever you deploy a new version of the app —
 // this forces users to get the latest files.
 
-const CACHE_VERSION = 'gymlog-v7';
+const CACHE_VERSION = 'gymlog-v8';
 
 const CORE_FILES = [
   '/',

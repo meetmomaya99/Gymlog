@@ -48,9 +48,8 @@ header p{margin:4px 0 0;color:#dbe4ff;font-size:14px}
 .stats{display:flex;gap:18px;margin-top:12px}
 .stats div{font-size:13px;color:#dbe4ff}.stats b{display:block;font-family:"Barlow Condensed";font-size:28px;color:#fff;line-height:1}
 nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;padding:0 2px}nav .wrap button{flex:1 1 auto}
-nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:48px;font-weight:600;font-size:14px;letter-spacing:-.01em;color:var(--mute);padding:0 1px}
-@media (max-width:400px){nav button{font-size:12.5px}}
+nav .wrap{display:flex;padding:0 4px}nav .wrap button{flex:1 1 auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:48px;font-weight:600;font-size:15px;color:var(--mute);padding:0 2px}
 nav button[aria-current=page]{color:var(--blue);border-bottom-color:var(--blue)}
 #banner{margin:12px 0 0;font-size:14px;color:var(--mute)}
 
@@ -93,6 +92,8 @@ select{flex:1;padding:0 10px}
 .wkprev{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.wkprev span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute)}
 .wkprev b{display:block;width:100%;text-align:center;border-radius:6px;padding:4px 0;font-size:11px;font-weight:600;background:var(--field);color:var(--mute)}.wkprev b.lift{background:var(--blue);color:light-dark(#fff,#0d1014);font-size:13px}
 .form label.swpick{margin-top:12px}.plen{margin:8px 0 0;font-weight:600;color:var(--blue);font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0 0;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:12px}
+.seg button{border:0;border-radius:9px;min-height:40px;background:none;font-weight:600;color:var(--mute)}.seg button[aria-selected=true]{background:var(--card);color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .warm{border-left:5px solid var(--red)}.warm h3{font-size:24px}
 .steps{margin:8px 0 12px;padding-left:20px;font-size:15px}.steps li{margin:4px 0}
 .row{display:flex;gap:10px;align-items:center}
@@ -147,8 +148,7 @@ h2{font-size:28px;margin:18px 0 4px}
 </div></header>
 <nav><div class="wrap">
   <button type="button" data-tab="today">Today</button>
-  <button type="button" data-tab="calendar">Calendar</button>
-  <button type="button" data-tab="history">History</button>
+  <button type="button" data-tab="log">Log</button>
   <button type="button" data-tab="tests">Tests</button>
   <button type="button" data-tab="convert">Convert</button>
   <button type="button" data-tab="plan">Plan</button>
@@ -476,10 +476,15 @@ function sessionText(s){
   const ids=exIds(s);
   return`${fmtDay(s.key)} · ${W[s.w]?.name||s.w}\n`+(walkText(s.warm,s.warmInc,s.warmDist)?`  Warm-up walk: ${walkText(s.warm,s.warmInc,s.warmDist)}\n`:'')+ids.map(id=>`  ${EX[id].n}: ${fmtSets(EX[id],s.ex[id])}`).join('\n');
 }
+let logSub='cal';
+function viewLog(){
+  const b=(v,t)=>`<button type="button" role="tab" data-sub="${v}" aria-selected="${logSub===v}">${t}</button>`;
+  return`<div class="seg" role="tablist" aria-label="Log view">${b('cal','Calendar')}${b('list','List')}</div>`+(logSub==='list'?viewHistory():viewCalendar());
+}
 function viewHistory(){
   const list=sessions().filter(s=>isDone(s.key)||s.kind==='skip');
   if(!list.length)return`<p class="empty">Nothing saved yet. Your sessions show up here after you press Save.</p>`;
-  let h=`<div class="row" style="justify-content:space-between;margin-top:14px"><h2 style="margin:0">${list.filter(s=>s.kind!=='skip').length} sessions</h2><button type="button" class="ghost" id="copy">Copy log</button></div><div id="copyout"></div>`;
+  let h=`<div class="row" style="justify-content:space-between;margin-top:14px"><h2 style="margin:0">${(n=>n+(n===1?' session':' sessions'))(list.filter(s=>s.kind!=='skip').length)}</h2><button type="button" class="ghost" id="copy">Copy log</button></div><div id="copyout"></div>`;
   return h+list.map(s=>{
     if(s.kind==='skip')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · Didn’t go</h3><p class="last">Planned: ${esc(W[PLAN[s.key]]?.name||LABEL[PLAN[s.key]]||'nothing')}</p></section>`;
     if(s.kind==='cardio')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(LABEL[s.code]||'Cardio')}</h3><p class="last">${esc(walkText(s.min,s.inc,s.dist)||'Done')}</p></section>`;
@@ -569,7 +574,7 @@ function render(){
   if(!cfg&&mode!=='connecting'&&view!=='convert')view='plan';
   stats();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===view?'page':'false'));
-  $('#view').innerHTML=mode==='connecting'?'':view==='calendar'?viewCalendar():view==='history'?viewHistory():view==='tests'?viewTests():view==='plan'?viewPlan():view==='convert'?viewConvert():viewToday();
+  $('#view').innerHTML=mode==='connecting'?'':view==='log'?viewLog():view==='tests'?viewTests():view==='plan'?viewPlan():view==='convert'?viewConvert():viewToday();
   const bar=$('#savebar');bar.hidden=!(view==='today'||view==='tests')||!cfg;
   const saved=view==='tests'?store.tests:store[sel],dirty=view==='tests'?!!drafts.tests:!!drafts[sel];
   $('#st').textContent=dirty?'Not saved yet':saved?.savedAt?'Saved '+new Date(saved.savedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not saved yet';
@@ -668,6 +673,7 @@ $('#view').addEventListener('click',e=>{
   else if('reset'in b.dataset){setList(W[$('#wsel').value].items)}
   else if(b.dataset.k){sel=b.dataset.k;go('today')}
   else if(b.dataset.view){go(b.dataset.view)}
+  else if(b.dataset.sub){logSub=b.dataset.sub;render()}
   else if(b.id==='csave'){savePlan()}
   else if(b.id==='exp'){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'gymlog',v:2,store},null,1)],{type:'application/json'}));
@@ -686,8 +692,8 @@ $('#view').addEventListener('click',e=>{
 });
 $('#save').addEventListener('click',save);
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
-function go(v){view=v;if(location.hash!=='#'+v)location.hash=v;render();window.scrollTo(0,0)}
-function fromHash(){const h=location.hash.slice(1)||new URLSearchParams(location.search).get('page')||'';view=['today','calendar','history','tests','convert','plan'].includes(h)?h:'today';render()}
+function go(v){if(v==='calendar'||v==='history'){logSub=v==='history'?'list':'cal';v='log'}view=v;if(location.hash!=='#'+v)location.hash=v;render();window.scrollTo(0,0)}
+function fromHash(){const h=location.hash.slice(1)||new URLSearchParams(location.search).get('page')||'';if(h==='calendar'||h==='history'){logSub=h==='history'?'list':'cal';view='log'}else view=['today','log','tests','convert','plan'].includes(h)?h:'today';render()}
 addEventListener('hashchange',fromHash);
 
 function load(){

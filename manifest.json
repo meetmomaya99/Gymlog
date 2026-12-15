@@ -93,14 +93,14 @@
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "Calendar of your plan with done and missed days"
+      "label": "Log: calendar of your plan with done, missed and skipped days"
     },
     {
       "src": "/screenshots/history.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "History of every saved session"
+      "label": "Log: every saved session in a list"
     },
     {
       "src": "/screenshots/tests.jpg",
@@ -108,6 +108,13 @@
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Fitness tests with your progress since the start"
+    },
+    {
+      "src": "/screenshots/convert.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Convert lb and kg, miles and km, treadmill speed and pace"
     },
     {
       "src": "/screenshots/plan.jpg",
@@ -138,10 +145,10 @@
       ]
     },
     {
-      "name": "Calendar",
-      "short_name": "Calendar",
-      "description": "See your plan",
-      "url": "/?page=calendar",
+      "name": "Log",
+      "short_name": "Log",
+      "description": "Your calendar and workout history",
+      "url": "/?page=log",
       "icons": [
         {
           "src": "/icons/icon-96.png",
