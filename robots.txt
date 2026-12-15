@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gym-log.meetmomaya99.workers.dev/sitemap.xml
+Sitemap: https://gymlog-2c0.pages.dev/sitemap.xml

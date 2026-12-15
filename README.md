@@ -2,7 +2,7 @@
 
 A lightweight, offline-first Progressive Web App (PWA) for planning your gym weeks and logging every set. Pick your dates and a program, and it tells you what to do each day, suggests weights, and lets you know when to go up.
 
-**Live app:** https://gym-log.meetmomaya99.workers.dev
+**Live app:** https://gymlog-2c0.pages.dev
 
 ---
 
