@@ -247,7 +247,7 @@ const KG_STEP={5:2,10:5,15:5};
 const stepOf=d=>d.t==='u'||U()==='lb'?d.step:KG_STEP[d.step]||2.5;
 const startOf=d=>{if(d.start==null)return null;if(d.t==='u'||U()==='lb')return d.start;const s=stepOf(d);return Math.max(s,Math.round(d.start*.4536/s)*s)};
 const unit=d=>d.t==='u'?'units':d.t==='a'?U()+' help':d.each?U()+' each':U();
-const sessions=()=>Object.values(store).filter(s=>s&&(s.kind==='lift'||s.kind==='cardio')).sort((a,b)=>a.key<b.key?1:-1);
+const sessions=()=>Object.values(store).filter(s=>s&&(s.kind==='lift'||s.kind==='cardio'||s.kind==='skip')).sort((a,b)=>a.key<b.key?1:-1);
 const hasReps=sets=>Array.isArray(sets)&&sets.some(x=>x&&x[1]!=null);
 const isDone=k=>{const s=store[k];return !!s&&(s.kind==='cardio'||(s.kind==='lift'&&Object.values(s.ex||{}).some(hasReps)))};
 const tests=()=>{const kg=U()==='kg';return[['weight','Body weight',kg?'kg':'lb'],['waist','Waist',kg?'cm':'in'],['push','Push-ups','reps'],['squat','Squats in 60 s','reps'],['plank','Plank','s'],['walk','Walk test, 12 min',kg?'m':'mi'],['rhr','Resting heart rate','bpm']]};
@@ -330,12 +330,13 @@ function lightSet(list,k){
 }
 function viewToday(){
   const k=sel,code=PLAN[k],saved=store[k],dr=drafts[k];
-  const wk=dr&&'w'in dr?dr.w:(saved?.kind==='lift'?saved.w:(W[code]?code:''));
+  const pickv=dr&&'w'in dr?dr.w:saved?.kind==='lift'?saved.w:saved?.kind==='skip'?'skip':saved?.kind==='cardio'?'':(W[code]?code:'');
+  const wk=W[pickv]?pickv:'';
   let h=`<div class="datebar"><button type="button" class="nav" data-go="-1" aria-label="Previous day">‹</button><div><div class="dname">${esc(fmtDay(k,1))}</div><div class="plan">Plan: ${esc(code?(W[code]?W[code].name:LABEL[code]):'nothing planned')}</div></div><button type="button" class="nav" data-go="1" aria-label="Next day">›</button></div>`;
   if(k!==TODAY&&TODAY>=FIRST&&TODAY<=LAST)h+=`<button type="button" class="link" data-today>Back to today</button>`;
   if(TODAY<FIRST&&k===FIRST)h+=`<p class="note">Your plan starts ${esc(fmtDay(FIRST,1))}. You can look ahead with the arrows.</p>`;
   if(NOTES[k])h+=`<p class="note">${esc(NOTES[k])}</p>`;
-  h+=`<label class="pick">Log <select id="wsel"><option value="">${esc(code&&!W[code]?LABEL[code]:'Cardio or rest')}</option>${Object.keys(W).filter(c=>c!=='X').concat('X').map(c=>`<option value="${c}"${c===wk?' selected':''}>${esc(c==='X'?'Custom: pick your own':W[c].name)}</option>`).join('')}</select></label>`;
+  h+=`<label class="pick">Log <select id="wsel"><option value=""${pickv===''?' selected':''}>${esc(code&&!W[code]?LABEL[code]:'Cardio or rest')}</option><option value="skip"${pickv==='skip'?' selected':''}>Didn’t go to the gym</option>${Object.keys(W).filter(c=>c!=='X').concat('X').map(c=>`<option value="${c}"${c===wk?' selected':''}>${esc(c==='X'?'Custom: pick your own':W[c].name)}</option>`).join('')}</select></label>`;
   if(wk){
     curList=listFor(wk,k);
     const wm=dr&&'warm'in dr?dr.warm:(saved?.kind==='lift'?saved.warm:'');
@@ -358,6 +359,8 @@ function viewToday(){
       return`<section class="card"><div class="exh"><h3>${esc(d.n)}</h3><span class="tgt">${sets} × ${esc(reps)}</span></div><p class="last">${info}</p>${tip?`<p class="tip">${esc(tip)}</p>`:''}${rows}<details class="chg"><summary>Swap or remove</summary><div class="row"><select data-swap="${idx}" aria-label="Swap ${esc(d.n)} for">${exOptions(curList,'Swap for…',id)}</select><button type="button" class="ghost danger" data-rm="${idx}">Remove</button></div></details></section>`;
     }).join('');
     h+=`<section class="card"><label class="pick" style="margin:0">Add <select id="addex">${exOptions(curList,'Add an exercise…')}</select></label></section>`;
+  }else if(pickv==='skip'){
+    h+=`<section class="card cardio"><h3>Didn’t go today</h3><p>That’s fine: one missed day changes nothing. Pick up with your next planned workout. If you can, take a short walk today.</p><p>Press Save to mark this day as skipped.</p></section>`;
   }else{
     const c=W[code]?'C':(code||'C');
     const mv=dr&&'min'in dr?dr.min:(saved?.kind==='cardio'?saved.min:'');
@@ -373,27 +376,31 @@ function viewCalendar(){
     for(let i=0;i<7;i++){
       const k=addDays(m,i),c=PLAN[k],d=parseKey(k),lbl=(d.getDate()===1||k===m0)?fmtShort(k):d.getDate();
       if(!c){h+=`<div class="cell blank"><b>${esc(lbl)}</b></div>`;continue}
-      const done=isDone(k),miss=!done&&k<TODAY&&c!=='R'&&c!=='T';
-      h+=`<button type="button" class="cell ${W[c]?'lift':''}${done?' done':''}${miss?' miss':''}${k===TODAY?' today':''}" data-k="${k}" aria-label="${esc(fmtDay(k))}: ${esc(W[c]?W[c].name:LABEL[c])}${done?', done':''}"><b>${esc(lbl)}</b><span>${esc(c==='R'?'Rest':c==='W'?'Walk':c==='C'?'Cardio':c==='I'?'Int.':c==='T'?'Test':c)}</span><i>${done?'✓':''}</i></button>`;
+      const sv=store[k],skip=sv?.kind==='skip',done=isDone(k),miss=!done&&(skip||k<TODAY&&c!=='R'&&c!=='T');
+      const shown=skip?'Skipped':sv?.kind==='lift'&&done?sv.w:sv?.kind==='cardio'&&W[c]?'Cardio':c==='R'?'Rest':c==='W'?'Walk':c==='C'?'Cardio':c==='I'?'Int.':c==='T'?'Test':c;
+      const shownName=skip?'Skipped':sv?.kind==='lift'&&done?W[sv.w]?.name:sv?.kind==='cardio'&&W[c]?'Cardio':W[c]?W[c].name:LABEL[c];
+      h+=`<button type="button" class="cell ${W[c]&&!skip&&sv?.kind!=='cardio'||W[shown]?'lift':''}${done?' done':''}${miss?' miss':''}${k===TODAY?' today':''}" data-k="${k}" aria-label="${esc(fmtDay(k))}: ${esc(shownName)}${done?', done':''}"><b>${esc(lbl)}</b><span>${esc(shown==='X'?'Own':shown)}</span><i>${done?'✓':skip?'✗':''}</i></button>`;
     }
     h+='</div>';
   }
-  return h+`<p class="legend">A, B: full body · U1, U2: upper · L1, L2: lower · ✓ saved · red ring: today. Tap a day to log it.</p>`;
+  return h+`<p class="legend">A, B: full body · U1, U2: upper · L1, L2: lower · ✓ saved · ✗ skipped · red ring: today. Tap a day to log it.</p>`;
 }
 function exIds(s){
   const order=(Array.isArray(s.list)?s.list:W[s.w]?.items||[]).map(x=>x[0]);
   return[...new Set([...order,...Object.keys(s.ex||{})])].filter(id=>EX[id]&&hasReps(s.ex?.[id]));
 }
 function sessionText(s){
+  if(s.kind==='skip')return`${fmtDay(s.key)} · Didn’t go`;
   if(s.kind==='cardio')return`${fmtDay(s.key)} · ${LABEL[s.code]||'Cardio'}${s.min!=null?': '+s.min+' min':''}`;
   const ids=exIds(s);
   return`${fmtDay(s.key)} · ${W[s.w]?.name||s.w}\n`+(s.warm!=null?`  Warm-up walk: ${s.warm} min\n`:'')+ids.map(id=>`  ${EX[id].n}: ${fmtSets(EX[id],s.ex[id])}`).join('\n');
 }
 function viewHistory(){
-  const list=sessions().filter(s=>isDone(s.key));
+  const list=sessions().filter(s=>isDone(s.key)||s.kind==='skip');
   if(!list.length)return`<p class="empty">Nothing saved yet. Your sessions show up here after you press Save.</p>`;
-  let h=`<div class="row" style="justify-content:space-between;margin-top:14px"><h2 style="margin:0">${list.length} sessions</h2><button type="button" class="ghost" id="copy">Copy log</button></div><div id="copyout"></div>`;
+  let h=`<div class="row" style="justify-content:space-between;margin-top:14px"><h2 style="margin:0">${list.filter(s=>s.kind!=='skip').length} sessions</h2><button type="button" class="ghost" id="copy">Copy log</button></div><div id="copyout"></div>`;
   return h+list.map(s=>{
+    if(s.kind==='skip')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · Didn’t go</h3><p class="last">Planned: ${esc(W[PLAN[s.key]]?.name||LABEL[PLAN[s.key]]||'nothing')}</p></section>`;
     if(s.kind==='cardio')return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(LABEL[s.code]||'Cardio')}</h3><p class="last">${s.min!=null?esc(s.min)+' min':'Done'}</p></section>`;
     const ids=exIds(s);
     return`<section class="card hist"><h3>${esc(fmtDay(s.key))} · ${esc(W[s.w]?.name||s.w)}</h3><ul>${s.warm!=null?`<li><span>Warm-up walk</span><span>${esc(s.warm)} min</span></li>`:''}${ids.map(id=>`<li><span>${esc(EX[id].n)}</span><span>${esc(fmtSets(EX[id],s.ex[id]))}</span></li>`).join('')}</ul></section>`;
@@ -456,7 +463,9 @@ function save(){
     key='tests';obj={key,kind:'tests',v,savedAt:Date.now()};
   }else{
     const wsel=$('#wsel');key=sel;
-    if(wsel?.value){
+    if(wsel?.value==='skip'){
+      obj={key,kind:'skip',savedAt:Date.now()};
+    }else if(wsel?.value){
       const ex=collect();
       if(!Object.values(ex).some(hasReps)){$('#st').textContent='Type your reps first';return}
       obj={key,kind:'lift',w:wsel.value,list:curList,ex,warm:num($('#wmin')?.value),savedAt:Date.now()};
@@ -532,7 +541,7 @@ $('#view').addEventListener('click',e=>{
     build();go('plan');
   }
   else if(b.id==='copy'){
-    const txt=sessions().filter(s=>isDone(s.key)).reverse().map(sessionText).join('\n\n');
+    const txt=sessions().filter(s=>isDone(s.key)||s.kind==='skip').reverse().map(sessionText).join('\n\n');
     const show=()=>{const o=$('#copyout');o.innerHTML='<textarea readonly aria-label="Your log as text"></textarea>';o.firstChild.value=txt;o.firstChild.select()};
     try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied'},show)}catch(err){show()}
   }
